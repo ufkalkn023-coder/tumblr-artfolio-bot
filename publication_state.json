@@ -2044,6 +2044,20 @@
       "title": "Gateway Bracket",
       "tumblr_post_id": "829857664157761536"
     },
+    "cma:145999": {
+      "artist_key": "thomas gainsborough",
+      "artist_name": "Thomas Gainsborough",
+      "artwork_id": "145999",
+      "error": "",
+      "medium_type": "Painting",
+      "museum": "cma",
+      "published_at": "2026-12-09T20:32:11.744784+00:00",
+      "reserved_at": "2026-12-09T20:32:10.777194+00:00",
+      "score": 90,
+      "status": "published",
+      "title": "Portrait of George Pitt, First Baron Rivers",
+      "tumblr_post_id": "835556035820486656"
+    },
     "cma:146000": {
       "artist_key": "",
       "artist_name": "Unknown Artist",
