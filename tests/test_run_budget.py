@@ -37,5 +37,18 @@ class TestPostsDueBounds(unittest.TestCase):
         self.assertEqual(self.due(NOW - timedelta(days=2), max_posts=1), 1)
 
 
+class TestCatchUpPolicy(unittest.TestCase):
+    def test_counts_whole_missed_intervals(self):
+        last = NOW - timedelta(hours=2, minutes=30)
+        self.assertEqual(posts_due_this_run(last, NOW, 60, 3), 2)
+
+    def test_long_gap_is_capped(self):
+        self.assertEqual(posts_due_this_run(NOW - timedelta(hours=18), NOW, 60, 3), 3)
+
+    def test_interval_setting_changes_pace(self):
+        last = NOW - timedelta(hours=4)
+        self.assertEqual(posts_due_this_run(last, NOW, 120, 5), 2)
+
+
 if __name__ == "__main__":
     unittest.main()

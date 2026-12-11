@@ -298,6 +298,8 @@ class TestRijksmuseumSource(unittest.TestCase):
     def setUp(self):
         self.client = build_client()
         self.rijks = self.client._sources["rijksmuseum"]
+        # Bu sınıf arama yolunu test eder; highlight havuzu TestRijksmuseumHighlightPool'da.
+        self.rijks._top1000_records = []
 
     def _serve(self, obj, ids=("200107928",)):
         search = FakeResponse({"orderedItems": [
@@ -385,6 +387,66 @@ class TestRijksmuseumSource(unittest.TestCase):
     def test_retired_legacy_api_key_is_gone(self):
         """Eski anahtarlı API 410 döner; yapılandırmada ölü anahtar tutulmaz."""
         self.assertFalse(hasattr(config, "RIJKSMUSEUM_API_KEY"))
+
+
+class TestRijksmuseumHighlightPool(unittest.TestCase):
+
+    PD, PAINTING, SCULPTURE = "260239", "261208", "26126"
+
+    def setUp(self):
+        self.client = build_client()
+        self.rijks = self.client._sources["rijksmuseum"]
+        self.rijks._top1000_records = [
+            {"id": "200107928", "sets": ["260214", self.PD, self.PAINTING]},
+            {"id": "111", "sets": ["260214", self.PAINTING]},             # kamu malı işareti yok
+            {"id": "222", "sets": ["260214", self.PD, self.SCULPTURE]},   # başka tür
+            {"id": "333", "sets": ["260214", self.PD, self.PAINTING]},    # daha önce yayınlandı
+        ]
+
+    def test_candidates_filtered_by_medium_public_domain_and_history(self):
+        self.assertEqual(self.rijks._highlight_candidates("painting", {"333"}), ["200107928"])
+        self.assertEqual(self.rijks._highlight_candidates("sculpture", set()), ["222"])
+        self.assertEqual(self.rijks._highlight_candidates("unknown", set()), [])
+
+    def test_highlight_pool_is_tried_before_search(self):
+        self.rijks.session.get = Mock(return_value=FakeResponse(rijks_object()))
+        artwork = self.rijks.fetch_artwork({"333"}, "Painting")
+        self.assertIsNotNone(artwork)
+        self.assertEqual(artwork.id, "200107928")
+        self.assertGreaterEqual(artwork.score, config.MINIMUM_QUALITY_SCORE)
+        urls = [c.args[0] for c in self.rijks.session.get.call_args_list]
+        self.assertEqual(urls, ["https://id.rijksmuseum.nl/200107928"])
+        self.assertEqual(self.rijks.last_fetch_health.status.value, "success")
+
+    def test_rights_still_checked_per_object_then_falls_back_to_search(self):
+        # Anlık görüntüdeki kamu malı işareti hak kararı değildir.
+        unlicensed = rijks_object(license_uri="https://www.rijksmuseum.nl/en/copyright")
+        empty_search = FakeResponse({"orderedItems": []})
+        self.rijks.session.get = Mock(side_effect=[FakeResponse(unlicensed), empty_search])
+        self.assertIsNone(self.rijks.fetch_artwork({"333"}, "Painting"))
+        self.assertEqual(self.rijks.last_fetch_stats["rejected_rights"], 1)
+        urls = [c.args[0] for c in self.rijks.session.get.call_args_list]
+        self.assertEqual(urls[1], self.rijks.SEARCH_URL)
+
+    def test_missing_or_corrupt_snapshot_yields_empty_pool(self):
+        from artfolio.sources.rijksmuseum import load_top1000_snapshot
+        with tempfile.TemporaryDirectory() as tmp:
+            missing = Path(tmp) / "none.json"
+            corrupt = Path(tmp) / "bad.json"
+            corrupt.write_text("{not json", encoding="utf-8")
+            wrong_shape = Path(tmp) / "shape.json"
+            wrong_shape.write_text('{"records": {"id": "1"}}', encoding="utf-8")
+            for path in (missing, corrupt, wrong_shape):
+                with self.assertLogs("artfolio_bot.museum_api", level="WARNING"):
+                    self.assertEqual(load_top1000_snapshot(path), [])
+
+    def test_committed_snapshot_is_valid(self):
+        from artfolio.sources.rijksmuseum import MEDIUM_SETS, load_top1000_snapshot
+        records = load_top1000_snapshot()
+        self.assertGreater(len(records), 500)
+        public = [r for r in records if self.PD in r["sets"]]
+        for medium in ("painting", "sculpture"):
+            self.assertTrue(any(MEDIUM_SETS[medium] in r["sets"] for r in public), medium)
 
 
 if __name__ == "__main__":
