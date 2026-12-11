@@ -67,6 +67,13 @@ if SOURCE_CIRCUIT_COOLDOWN_SECONDS < 1:
 TARGET_POST_INTERVAL_MINUTES = int(os.getenv("TARGET_POST_INTERVAL_MINUTES", "60"))
 MAX_POSTS_PER_RUN = int(os.getenv("MAX_POSTS_PER_RUN", "3"))
 
+# Zincir koşuları tam 60 dk'da değil ~55-60 dk'da gelir: aralık bu kadar erken
+# dolmuş sayılır. Aralıktan küçük olmalı, yoksa her koşu yayın yapar.
+POST_INTERVAL_GRACE_MINUTES = int(os.getenv("POST_INTERVAL_GRACE_MINUTES", "10"))
+
+if not 0 <= POST_INTERVAL_GRACE_MINUTES < TARGET_POST_INTERVAL_MINUTES:
+    raise ValueError("POST_INTERVAL_GRACE_MINUTES must be >= 0 and < TARGET_POST_INTERVAL_MINUTES")
+
 if TARGET_POST_INTERVAL_MINUTES < 1:
     raise ValueError("TARGET_POST_INTERVAL_MINUTES must be >= 1")
 
