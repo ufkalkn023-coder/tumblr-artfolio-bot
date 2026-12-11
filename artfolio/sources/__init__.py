@@ -1,9 +1,7 @@
 """Müze kaynak adaptörleri.
 
-Rijksmuseum: Yalnızca yapılandırma/state iskeleti mevcuttur (config.RIJKSMUSEUM_API_KEY
-ve posted_ids yapısındaki boş "rijksmuseum" anahtarı); hiçbir fetcher uygulanmamıştır.
-Sağlayıcının eser bazlı hak metadata'sı güvenilir doğrulanamadığı için uyarlama
-yapılmamıştır — uydurma bir implementasyon doldurmak için eklenmez.
+Rijksmuseum: Linked Art API (anahtarsız) üzerinden çalışır; hak kapısı görsel
+bazlı PDM/CC0 beyanına dayanır (bkz. rijksmuseum.py).
 """
 
 from .aic import AIC_PUBLISHING_ENABLED, AICSource, build_aic_iiif_image_url
@@ -11,6 +9,7 @@ from .base import HTTP_TIMEOUT, MuseumSource
 from .cma import CMASource
 from .harvard import HarvardSource
 from .met import MetSource
+from .rijksmuseum import RijksmuseumSource
 from .smk import SMKSource
 
 __all__ = [
@@ -19,6 +18,7 @@ __all__ = [
     "AICSource",
     "CMASource",
     "SMKSource",
+    "RijksmuseumSource",
     "HarvardSource",
     "AIC_PUBLISHING_ENABLED",
     "build_aic_iiif_image_url",

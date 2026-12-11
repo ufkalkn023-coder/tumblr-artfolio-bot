@@ -14,7 +14,7 @@ import requests
 from artfolio.domain.artwork import Artwork
 from artfolio.scoring.scorer import ArtworkScorer
 
-from .base import HTTP_TIMEOUT, MuseumSource, is_persisted_duplicate, logger
+from .base import _sanitize_reason, HTTP_TIMEOUT, MuseumSource, is_persisted_duplicate, logger
 from http_requests import (
     AIC_METADATA_RETRYABLE_STATUS_CODES,
     JSON_REQUEST_HEADERS,
@@ -227,7 +227,7 @@ class AICSource(MuseumSource):
             logger.error("source=aic api_failure type=%s", type(e).__name__)
             self._record_health_failure("malformed_json")
         except Exception as e:
-            logger.error("source=aic api_failure type=%s", type(e).__name__)
+            logger.error("source=aic api_failure type=%s detail=%s", type(e).__name__, _sanitize_reason(e))
             self._record_health_failure("internal_error")
 
         self._log_fetch_stats(stats)

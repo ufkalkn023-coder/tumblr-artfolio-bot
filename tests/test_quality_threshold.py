@@ -14,7 +14,9 @@ import unittest
 from unittest.mock import patch
 
 import config
-from museum_api import Artwork, MuseumAPIClient, ScoringTelemetry
+from artfolio.curation import MuseumAPIClient
+from artfolio.domain import Artwork
+from artfolio.scoring.telemetry import ScoringTelemetry
 
 POLICY_THRESHOLD = 80
 
@@ -109,7 +111,7 @@ class TestQualityThresholdPolicy(unittest.TestCase):
             return artwork
 
         client.fetch_met_artwork = fetch
-        for source in ("aic", "cma", "smk", "harvard"):
+        for source in ("aic", "cma", "smk", "harvard", "rijksmuseum"):
             setattr(client, f"fetch_{source}_artwork",
                     lambda _posted_ids, _target_medium: None)
         return client

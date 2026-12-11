@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from html import escape
 from typing import List, Optional
 import pytumblr
-from museum_api import Artwork
+from artfolio.domain import Artwork
 import config
 
 logger = logging.getLogger("artfolio_bot.tumblr_poster")

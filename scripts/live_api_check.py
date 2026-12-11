@@ -3,11 +3,11 @@
 This module is intentionally import-safe and is not part of the normal unit
 test suite. Run it directly when live API verification is needed:
 
-    ./venv/bin/python test_apis.py
+    python -m scripts.live_api_check
 """
 
 import logging
-from museum_api import MuseumAPIClient
+from artfolio.curation import MuseumAPIClient
 
 
 def run_live_checks():
@@ -18,6 +18,7 @@ def run_live_checks():
         ("AIC (Chicago)", client.fetch_aic_artwork),
         ("CMA (Cleveland)", client.fetch_cma_artwork),
         ("SMK (Denmark)", client.fetch_smk_artwork),
+        ("Rijksmuseum", client.fetch_rijksmuseum_artwork),
         ("Harvard", client.fetch_harvard_artwork),
     ]
 

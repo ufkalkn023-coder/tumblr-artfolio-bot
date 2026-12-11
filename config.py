@@ -61,6 +61,18 @@ if SOURCE_CIRCUIT_COOLDOWN_SECONDS < 1:
         "SOURCE_CIRCUIT_COOLDOWN_SECONDS must be >= 1"
     )
 
+# Koşu bütçesi: GitHub zamanlanmış işleri sıkça atlar (saatlik cron fiilen
+# günde 1-3 koşu üretiyor). Bir koşu, son yayından beri kaçırılan aralıkları
+# telafi etmek için birden fazla yayın yapabilir; üst sınır patlamayı önler.
+TARGET_POST_INTERVAL_MINUTES = int(os.getenv("TARGET_POST_INTERVAL_MINUTES", "60"))
+MAX_POSTS_PER_RUN = int(os.getenv("MAX_POSTS_PER_RUN", "3"))
+
+if TARGET_POST_INTERVAL_MINUTES < 1:
+    raise ValueError("TARGET_POST_INTERVAL_MINUTES must be >= 1")
+
+if MAX_POSTS_PER_RUN < 1:
+    raise ValueError("MAX_POSTS_PER_RUN must be >= 1")
+
 # Yayın geçmişine dayalı son çeşitlilik korumaları. Sanatçı penceresi yayın
 # sayısıdır (zaman değil); 0 yalnızca sanatçı cooldown'unu devre dışı bırakır.
 ARTIST_COOLDOWN_POSTS = int(os.getenv("ARTIST_COOLDOWN_POSTS", "12"))
@@ -70,6 +82,16 @@ SOURCE_MAX_CONSECUTIVE_POSTS = int(
 MEDIUM_MAX_CONSECUTIVE_POSTS = int(
     os.getenv("MEDIUM_MAX_CONSECUTIVE_POSTS", "3")
 )
+
+# Art arda en fazla kaç "Unknown Artist" yayını (0 = kural kapalı). Bilinmeyen
+# sanatçılar ortak bir cooldown kimliği oluşturmadığından sanatçı penceresi
+# onları yakalamaz; geçmişte yayınların ~%49'u bilinmeyen sanatçıydı.
+UNKNOWN_ARTIST_MAX_CONSECUTIVE_POSTS = int(
+    os.getenv("UNKNOWN_ARTIST_MAX_CONSECUTIVE_POSTS", "1")
+)
+
+if UNKNOWN_ARTIST_MAX_CONSECUTIVE_POSTS < 0:
+    raise ValueError("UNKNOWN_ARTIST_MAX_CONSECUTIVE_POSTS must be >= 0")
 
 if ARTIST_COOLDOWN_POSTS < 0:
     raise ValueError("ARTIST_COOLDOWN_POSTS must be >= 0")
@@ -81,9 +103,6 @@ if MEDIUM_MAX_CONSECUTIVE_POSTS < 1:
     raise ValueError("MEDIUM_MAX_CONSECUTIVE_POSTS must be >= 1")
 
 
-# Rijksmuseum API
-# Kullanıcı özel bir key girmezse, bilinen bir public (açık) anahtarı ('0fiuZFhW') varsayılan olarak kullanır.
-RIJKSMUSEUM_API_KEY = os.getenv("RIJKSMUSEUM_API_KEY", "0fiuZFhW").strip()
 
 # Harvard Art Museums API
 HARVARD_API_KEY = os.getenv("HARVARD_API_KEY", "").strip()

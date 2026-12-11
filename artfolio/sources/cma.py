@@ -10,7 +10,7 @@ import requests
 from artfolio.domain.artwork import Artwork
 from artfolio.scoring.scorer import ArtworkScorer
 
-from .base import HTTP_TIMEOUT, MuseumSource, is_persisted_duplicate, logger
+from .base import _sanitize_reason, HTTP_TIMEOUT, MuseumSource, is_persisted_duplicate, logger
 from http_requests import request_with_bounded_retry
 
 
@@ -162,7 +162,8 @@ class CMASource(MuseumSource):
                         raw_medium=raw_medium,
                         score=score,
                         style_or_era=culture,
-                        alt_text=f"{title} by {artist}. {raw_medium}. {item.get('description', '')[:100]}",
+                        # description anahtarı var ama null gelebilir (~%6): .get(k, '') yetmez.
+                        alt_text=f"{title} by {artist}. {raw_medium}. {(item.get('description') or '')[:100]}",
                         license_name=(item.get("share_license_status") or "").strip(),
                         is_public_domain=is_public_domain,
                     )
@@ -178,7 +179,7 @@ class CMASource(MuseumSource):
             logger.error("source=cma api_failure type=%s", type(e).__name__)
             self._record_health_failure("malformed_json")
         except Exception as e:
-            logger.error("source=cma api_failure type=%s", type(e).__name__)
+            logger.error("source=cma api_failure type=%s detail=%s", type(e).__name__, _sanitize_reason(e))
             self._record_health_failure("internal_error")
 
         self._log_fetch_stats(stats)

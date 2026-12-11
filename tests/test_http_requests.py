@@ -25,7 +25,7 @@ import image_processor
 from tumblr_poster import PublishResult, TumblrPoster
 
 import config
-from _mock_tumblr_credentials import apply_mock_tumblr_credentials
+from tests._mock_tumblr_credentials import apply_mock_tumblr_credentials
 
 
 class FakeHttpResponse:
@@ -319,7 +319,7 @@ class TestNetworkIntegrationRegression(unittest.TestCase):
 
     def test_museum_search_endpoints_use_shared_policy(self):
         """met/cma/smk/harvard aramaları paylaşılan yardımcıya bağlanmış olmalı."""
-        from museum_api import MuseumAPIClient
+        from artfolio.curation import MuseumAPIClient
 
         client = MuseumAPIClient()
         timeout_blocked = Mock(status_code=503)
@@ -336,7 +336,7 @@ class TestNetworkIntegrationRegression(unittest.TestCase):
 
     def test_museum_timeout_exhaustion_falls_through_cleanly(self):
         """Kaynak timeout'u tükenirse fetcher None döner; seçim diğer müzeye geçebilir."""
-        from museum_api import MuseumAPIClient
+        from artfolio.curation import MuseumAPIClient
 
         client = MuseumAPIClient()
         client.session.get = Mock(side_effect=requests.ConnectionError("down"))

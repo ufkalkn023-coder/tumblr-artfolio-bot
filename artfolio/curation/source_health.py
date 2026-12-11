@@ -29,6 +29,13 @@ logger = logging.getLogger("artfolio_bot.museum_api")
 _URL_PATTERN = re.compile(r"https?://\S+")
 _REASON_LIMIT = 120
 
+# Tekrar denemekle düzelmeyecek arızalar: uç nokta kaldırılmış (410) veya kimlik
+# bilgisi reddedilmiş (401). Bunlar eşik beklemeden devreyi koşu boyunca kalıcı
+# olarak açar; aksi halde her koşu aynı ölü uca eşik kadar istek harcar.
+# 403/404 bilinçli olarak burada değil: 403 Cloudflare/hotlink gibi geçici
+# durumlarda, 404 ise tek bir silinmiş eser için de dönebilir.
+PERMANENT_FAILURE_REASONS = frozenset({"http_401", "http_410"})
+
 
 def _sanitize_reason(reason) -> str:
     """Arıza nedenini güvenli etikete indirger: URL'ler kırpılır, tek satır, sınırlı uzunluk."""
@@ -52,6 +59,7 @@ class SourceHealth:
     circuit_skips: int = 0
     opened_at: Optional[float] = None
     last_failure_reason: str = ""
+    permanent: bool = False
 
 
 class SourceHealthManager:
@@ -93,6 +101,10 @@ class SourceHealthManager:
             return True
 
         if health.state == CircuitState.OPEN:
+            if health.permanent:
+                health.circuit_skips += 1
+                logger.warning("source_circuit_skipped source=%s state=open permanent=true", source_id)
+                return False
             elapsed = self.clock() - (health.opened_at or 0.0)
             if elapsed >= self.cooldown_seconds:
                 health.state = CircuitState.HALF_OPEN
@@ -122,6 +134,16 @@ class SourceHealthManager:
         health.consecutive_failures += 1
         # URL'ler (apikey gibi sorgu parametreleri taşıyabilir) ve satır sonları temizlenir.
         health.last_failure_reason = _sanitize_reason(reason)
+
+        if health.last_failure_reason in PERMANENT_FAILURE_REASONS:
+            health.state = CircuitState.OPEN
+            health.opened_at = self.clock()
+            health.permanent = True
+            logger.error(
+                "source_circuit_opened_permanent source=%s reason=%s",
+                source_id, health.last_failure_reason,
+            )
+            return
 
         if health.state == CircuitState.HALF_OPEN:
             # Kontrollü deneme de arızalı: devre yeniden açılır, cooldown yeniden başlar.
@@ -156,6 +178,7 @@ class SourceHealthManager:
                 "total_successes": health.total_successes,
                 "circuit_skips": health.circuit_skips,
                 "last_failure_reason": health.last_failure_reason,
+                "permanent": health.permanent,
             }
             for source_id, health in sorted(self._health.items())
         }
@@ -166,7 +189,7 @@ class SourceHealthManager:
             return
         for source_id, health in sorted(self._health.items()):
             logger.info(
-                "source_health_summary source=%s state=%s successes=%d failures=%d circuit_skips=%d",
+                "source_health_summary source=%s state=%s successes=%d failures=%d circuit_skips=%d permanent=%s",
                 source_id, health.state.value, health.total_successes,
-                health.total_failures, health.circuit_skips,
+                health.total_failures, health.circuit_skips, str(health.permanent).lower(),
             )
