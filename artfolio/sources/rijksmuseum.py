@@ -22,6 +22,7 @@ import requests
 
 from artfolio.domain.artwork import Artwork
 from artfolio.scoring.scorer import ArtworkScorer
+from artfolio.scoring.source_fairness import fair_score
 
 from .base import _sanitize_reason, HTTP_TIMEOUT, MuseumSource, is_persisted_duplicate, logger
 from http_requests import request_with_bounded_retry
@@ -132,8 +133,17 @@ class RijksmuseumSource(MuseumSource):
         "Sculpture": "sculpture",
         "Drawing": "drawing",
     }
-    # Koleksiyonun kamu malı yoğunluğu 1500-1899; bu on yıllardan rastgele biri seçilir.
-    DECADES = [f"{century}{decade}" for century in ("15", "16", "17", "18") for decade in range(10)]
+    # Koleksiyonun kamu malı yoğunluğu 1500-1899; aramada bu dönemden rastgele bir
+    # on yıl (heykelde yüzyıl, aşağıya bakın) seçilir.
+    CENTURIES = ("15", "16", "17", "18")
+    DECADES = [f"{century}{decade}" for century in CENTURIES for decade in range(10)]
+    # Heykel koleksiyonu on yıllara bölününce havuz tükeniyor (1720*: 1, 1840*: 0
+    # sonuç; yüzyıl düzeyinde ~70-100). Bu türler için yüzyıl öneki kullanılır.
+    CENTURY_GRANULARITY_TYPES = frozenset({"sculpture"})
+
+    def _creation_date_prefix(self, search_type: str) -> str:
+        periods = self.CENTURIES if search_type in self.CENTURY_GRANULARITY_TYPES else self.DECADES
+        return f"{random.choice(periods)}*"
 
     def fetch_artwork(self, posted_ids: Set[str], target_medium: str = None) -> Optional[Artwork]:
         stats = self._start_fetch_stats()
@@ -143,7 +153,7 @@ class RijksmuseumSource(MuseumSource):
         params = {
             "type": search_type,
             "imageAvailable": "true",
-            "creationDate": f"{random.choice(self.DECADES)}*",
+            "creationDate": self._creation_date_prefix(search_type),
         }
 
         try:
@@ -258,6 +268,7 @@ class RijksmuseumSource(MuseumSource):
             raw_medium=raw_medium, classification=search_type, object_name="",
             image_url=image_url, is_highlight=is_highlight, has_additional_images=False, on_view=on_view,
         )
+        score = fair_score(score, "rijksmuseum")
         logger.debug(f"Rijksmuseum ID {obj_id} Değerlendirmesi: {log_summary}")
         self.scoring_telemetry.record_scored(
             "rijksmuseum", raw_medium, search_type, "", artist, score, is_highlight, on_view, False,

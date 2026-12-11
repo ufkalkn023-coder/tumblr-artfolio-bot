@@ -326,6 +326,14 @@ class TestRijksmuseumSource(unittest.TestCase):
         self.assertEqual(search_params["type"], "painting")
         self.assertRegex(search_params["creationDate"], r"^1[5-8]\d\*$")
 
+    def test_sculpture_search_uses_century_prefix(self):
+        # Heykel havuzu on yıl filtresinde 0-1 sonuca düşüyordu; yüzyıl öneki kullanılır.
+        self.rijks.session.get = Mock(return_value=FakeResponse({"orderedItems": []}))
+        self.rijks.fetch_artwork(set(), "Sculpture")
+        search_params = self.rijks.session.get.call_args_list[0].kwargs["params"]
+        self.assertEqual(search_params["type"], "sculpture")
+        self.assertRegex(search_params["creationDate"], r"^1[5-8]\*$")
+
     def test_image_without_public_domain_license_is_rejected(self):
         self._serve(rijks_object(license_uri="https://www.rijksmuseum.nl/en/copyright"))
         self.assertIsNone(self.rijks.fetch_artwork(set(), "Painting"))

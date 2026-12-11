@@ -9,6 +9,7 @@ import requests
 
 from artfolio.domain.artwork import Artwork
 from artfolio.scoring.scorer import ArtworkScorer
+from artfolio.scoring.source_fairness import fair_score
 
 from .base import _sanitize_reason, HTTP_TIMEOUT, MuseumSource, is_persisted_duplicate, logger
 from http_requests import request_with_bounded_retry
@@ -171,6 +172,7 @@ class MetSource(MuseumSource):
                     has_additional_images=additional_images,
                     on_view=False
                 )
+                score = fair_score(score, "met")
 
                 logger.debug(f"The Met ID {obj_id} Değerlendirmesi: {log_summary}")
                 self.scoring_telemetry.record_scored(
