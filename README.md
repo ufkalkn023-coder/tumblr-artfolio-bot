@@ -1,6 +1,6 @@
 # 🎨 artfolio.db - Otomatik Tumblr Sanat Kürasyon Botu
 
-GitHub Actions üzerinde sıfır maliyetle çalışan ve **saatlik hedefle** tetiklenen bot (GitHub'ın atladığı koşular sonraki koşuda telafi edilir, bkz. [Koşu Bütçesi](#️-koşu-bütçesi-ve-zamanlama)); The Metropolitan Museum of Art (The Met), Rijksmuseum, Art Institute of Chicago (AIC), Cleveland Museum of Art (CMA), SMK ve Harvard açık koleksiyonlarından **80/100 kalite puanı ve üzerindeki**, eser bazında yayın hakkı doğrulanmış klasik sanat eserlerini derleyip Tumblr'da paylaşır.
+GitHub Actions üzerinde sıfır maliyetle çalışan ve **saatte bir** yayın yapan bot (kendi kendini tetikleyen zincir + telafi, bkz. [Koşu Bütçesi](#️-koşu-bütçesi-ve-zamanlama)); The Metropolitan Museum of Art (The Met), Rijksmuseum, Art Institute of Chicago (AIC), Cleveland Museum of Art (CMA), SMK ve Harvard açık koleksiyonlarından **80/100 kalite puanı ve üzerindeki**, eser bazında yayın hakkı doğrulanmış klasik sanat eserlerini derleyip Tumblr'da paylaşır.
 
 ---
 
@@ -179,10 +179,16 @@ Her müze kaynağının kendi **işlem-başı (per-run)** sağlık durumu vardı
 
 ## ⏱️ Koşu Bütçesi ve Zamanlama
 
-GitHub zamanlanmış işleri yoğunlukta atlar: `0 * * * *` cron'u pratikte günde 1-3 koşu üretiyordu. İki önlem:
+GitHub'ın zamanlanmış işleri bu depoda güvenilmez: saatlik cron koşuları 3 saate varan gecikmeyle başladı, 8-18 saatlik boşluklar oluştu. Saatlik tempo bu yüzden GitHub'ın içinde kalan bir **kendi kendini tetikleyen zincirle** sağlanır:
 
-- **Cron `:17`'de:** Saat başı GitHub'ın en yoğun anıdır; kaydırılmış dakika daha az atlanır.
-- **Telafi:** `run_budget.py` son başarılı yayından beri geçen süreye göre bu koşuda kaç yayın yapılacağını hesaplar (en az 1, en fazla `MAX_POSTS_PER_RUN`, varsayılan `3`; hedef aralık `TARGET_POST_INTERVAL_MINUTES`, varsayılan `60`). Workflow `main.py`'yi bu sayı kadar art arda çağırır; her çağrı state'i diskten taze okuyup atomik yazdığı için duplicate, rezervasyon ve çeşitlilik kuralları ardışık yayınlar arasında da geçerlidir. İlk başarısız çağrıda döngü durur.
+- **Zincir (`schedule-next` işi):** Her koşu yayın işinden sonra (başarısız olsa bile) `hourly-delay` ortamına girer. Bu ortamın **55 dk wait timer**'ı runner'sız bekler, Actions dakikası harcamaz. Süre dolunca workflow `workflow_dispatch` ile kendini yeniden tetikler (`GITHUB_TOKEN` ile yalnızca `workflow_dispatch`/`repository_dispatch` yeni koşu başlatabilir). Gerekli izin: `actions: write`.
+- **Tek zincir garantisi:** `concurrency: tumblr-publish` workflow düzeyindedir, yani en fazla 1 çalışan ve 1 bekleyen koşu olur, yeni bekleyen koşu eskisini iptal eder. Ayrıca `schedule-next`, bekleyen başka bir koşu görürse tetiklemez.
+- **Yedek cron (`17 * * * *`):** Zincir koparsa (örn. workflow elle iptal edildi) onu yeniden başlatır.
+- **Telafi (`run_budget.py`):** Son başarılı yayından beri geçen süreye göre bu koşuda kaç yayın yapılacağını hesaplar: `0`..`MAX_POSTS_PER_RUN` (varsayılan `3`), hedef aralık `TARGET_POST_INTERVAL_MINUTES` (varsayılan `60`). `POST_INTERVAL_GRACE_MINUTES` (varsayılan `10`) zincirin ~55-60 dk'lık temposunda saatin kaybolmamasını sağlar. Aralık dolmadan gelen koşu (örn. zincirden hemen sonra gelen yedek cron) `0` alır ve yayın yapmaz. Geçmiş yoksa ya da son yayın "gelecekte" görünüyorsa (saat kayması) `1` döner.
+- **Durdurmak için:** Actions sekmesinde workflow'u *Disable* et. Tek bir koşuyu iptal etmek zinciri koparır, ama yedek cron onu bir sonraki tetiklemesinde yeniden başlatır.
+- **Yan etki:** Ortam kullanımı her koşuda bir "deployment" kaydı oluşturur; depo kenar çubuğundaki *Deployments* listesi bu kayıtlardan ibarettir.
+
+Her `main.py` çağrısı state'i diskten taze okuyup atomik yazdığı için duplicate, rezervasyon ve çeşitlilik kuralları ardışık yayınlar arasında da geçerlidir. İlk başarısız çağrıda döngü durur.
 
 ---
 

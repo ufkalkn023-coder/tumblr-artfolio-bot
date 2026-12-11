@@ -1,13 +1,17 @@
 name: Tumblr Curation Bot
 
+# Asıl saatlik tempo "schedule-next" zinciridir: her koşu, ~55 dk bekledikten
+# sonra kendini workflow_dispatch ile yeniden tetikler. GitHub'ın cron'u bu depoda
+# saatlerce gecikiyor/atlanıyor; burada yalnızca zincir koparsa onu yeniden
+# başlatan YEDEK olarak durur.
 on:
   schedule:
-    # Saatlik hedef. Saat başı (:00) GitHub'ın en yoğun anıdır ve zamanlanmış
-    # işler orada en sık atlanır; bu yüzden :17'de tetiklenir. Atlanan koşular
-    # run_budget.py ile bir sonraki koşuda (en fazla MAX_POSTS_PER_RUN) telafi edilir.
     - cron: '17 * * * *'
-  workflow_dispatch: # Manuel tetiklemeye izin ver
+  workflow_dispatch: # zincir halkaları + manuel tetikleme
 
+# İş değil workflow düzeyinde: zincir işi beklerken koşu grubu tutar, böylece
+# aynı anda en fazla 1 çalışan + 1 bekleyen koşu olur. Yeni bekleyen koşu eski
+# bekleyeni iptal ettiğinden yedek cron ikinci bir zincir başlatamaz.
 concurrency:
   group: tumblr-publish
   cancel-in-progress: false
@@ -58,6 +62,9 @@ jobs:
           # ve çıkış kodu korunur (state commit adımı if: always() ile yine çalışır).
           posts=$(python run_budget.py | tail -n 1)
           echo "run_budget posts=$posts"
+          if [ "$posts" -eq 0 ]; then
+            echo "Hedef aralık henüz dolmadı; bu koşuda yayın yok."
+          fi
           for i in $(seq 1 "$posts"); do
             echo "::group::Yayın $i/$posts"
             python main.py
@@ -121,3 +128,32 @@ jobs:
           else
             echo "State dosyalarında (posted_ids.json, publication_state.json) değişiklik yok."
           fi
+
+  # Zincirin sonraki halkası. Ortam (hourly-delay) 55 dk wait timer içerir:
+  # bekleme runner'sız geçer, Actions dakikası harcamaz. Yayın başarısız olsa
+  # bile çalışır (if: always()); aksi halde tek bir kötü koşu zinciri koparırdı.
+  # GITHUB_TOKEN ile tetiklenen olaylardan yalnızca workflow_dispatch ve
+  # repository_dispatch yeni koşu başlatabilir; burada bilinçli olarak o kullanılır.
+  schedule-next:
+    needs: curate-and-post
+    if: always()
+    runs-on: ubuntu-latest
+    environment: hourly-delay
+    permissions:
+      actions: write
+    steps:
+      - name: Sonraki Koşuyu Tetikle
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Bekleyen başka bir koşu varsa (örn. yedek cron) o zaten sonraki
+          # halkadır; ikinci bir zincir açılmaz.
+          others=$(gh run list -R "$GITHUB_REPOSITORY" --workflow tumblr.yml --limit 20 \
+            --json databaseId,status \
+            -q "[.[] | select(.databaseId != ${GITHUB_RUN_ID}) | select(.status != \"completed\")] | length")
+          if [ "$others" -gt 0 ]; then
+            echo "schedule_next skipped reason=run_already_pending count=$others"
+            exit 0
+          fi
+          gh workflow run tumblr.yml -R "$GITHUB_REPOSITORY" --ref main
+          echo "schedule_next dispatched"
