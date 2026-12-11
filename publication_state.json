@@ -4717,6 +4717,48 @@
       "status": "published",
       "title": "Portrait of Nicolás Matías Fernández Méndez",
       "tumblr_post_id": "828677292476760064"
+    },
+    "rijksmuseum:20028106": {
+      "artist_key": "samuel van hoogstraten",
+      "artist_name": "Samuel van Hoogstraten",
+      "artwork_id": "20028106",
+      "error": "",
+      "medium_type": "Painting",
+      "museum": "rijksmuseum",
+      "published_at": "2026-12-11T21:28:16.464612+00:00",
+      "reserved_at": "2026-12-11T21:28:13.772728+00:00",
+      "score": 85,
+      "status": "published",
+      "title": "'The Anemic Lady'",
+      "tumblr_post_id": "835740758001778688"
+    },
+    "rijksmuseum:2003672": {
+      "artist_key": "pieter pietersz.",
+      "artist_name": "Pieter Pietersz.",
+      "artwork_id": "2003672",
+      "error": "",
+      "medium_type": "Painting",
+      "museum": "rijksmuseum",
+      "published_at": "2026-12-11T21:28:20.796526+00:00",
+      "reserved_at": "2026-12-11T21:28:18.470328+00:00",
+      "score": 85,
+      "status": "published",
+      "title": "Man and Woman at a Spinning Wheel",
+      "tumblr_post_id": "835740762542129152"
+    },
+    "rijksmuseum:200611964": {
+      "artist_key": "attributed to hendrick de keyser",
+      "artist_name": "attributed to Hendrick de Keyser",
+      "artwork_id": "200611964",
+      "error": "",
+      "medium_type": "Sculpture",
+      "museum": "rijksmuseum",
+      "published_at": "2026-12-11T21:28:08.809450+00:00",
+      "reserved_at": "2026-12-11T21:28:05.698323+00:00",
+      "score": 80,
+      "status": "published",
+      "title": "Bust of Piet Hein",
+      "tumblr_post_id": "835740749829144577"
     }
   },
   "schema_version": 1
