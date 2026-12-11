@@ -45,6 +45,18 @@ _OBJECT_ID_PATTERN = re.compile(r"^https://id\.rijksmuseum\.nl/(\d+)$")
 _PARENTHETICAL = re.compile(r"\s*\([^)]*\)\s*$")
 
 
+def _one(value) -> dict:
+    """Linked Art'ta tek nesne ya da liste olabilen alanı ilk sözlüğe indirger.
+
+    Örn. birden fazla yapımcısı olan eserlerde produced_by.timespan bir listedir.
+    """
+    if isinstance(value, dict):
+        return value
+    if isinstance(value, list):
+        return next((item for item in value if isinstance(item, dict)), {})
+    return {}
+
+
 def _contents(entries: Iterable, classification: Optional[str] = None) -> List[str]:
     """Linked Art Name/LinguisticObject listesinden metinler; İngilizce önce."""
     english, other = [], []
@@ -63,9 +75,9 @@ def _contents(entries: Iterable, classification: Optional[str] = None) -> List[s
     return english + other
 
 
-def _names(obj: dict) -> List[str]:
+def _names(obj) -> List[str]:
     return _contents(
-        entry for entry in obj.get("identified_by") or []
+        entry for entry in _one(obj).get("identified_by") or []
         if isinstance(entry, dict) and entry.get("type") == "Name"
     )
 
@@ -163,7 +175,19 @@ class RijksmuseumSource(MuseumSource):
 
             random.shuffle(object_ids)
             for obj_id in [oid for oid in object_ids if oid not in posted_ids][:self.MAX_DETAIL_FETCHES]:
-                artwork = self._evaluate(obj_id, search_type, stats)
+                try:
+                    artwork = self._evaluate(obj_id, search_type, stats)
+                except (requests.Timeout, requests.ConnectionError, json.JSONDecodeError):
+                    raise  # operasyonel arıza: aşağıdaki kaynak düzeyi yakalayıcılar
+                except Exception as e:
+                    # Tek bir nesnenin beklenmedik şekli kaynağı arızalı yapmaz;
+                    # nesne atlanır, arama sürer.
+                    stats["rejected_other"] += 1
+                    logger.warning(
+                        "source=rijksmuseum object_parse_failed object_id=%s type=%s detail=%s",
+                        obj_id, type(e).__name__, _sanitize_reason(e),
+                    )
+                    continue
                 if artwork is not None:
                     stats["eligible"] = 1
                     self._log_fetch_stats(stats)
@@ -211,14 +235,14 @@ class RijksmuseumSource(MuseumSource):
 
         names = _names(obj)
         title = names[0] if names else "Untitled"
-        production = obj.get("produced_by") or {}
+        production = _one(obj.get("produced_by"))
         artist = _artist(production) or "Unknown Artist"
         artist_bio = next(iter(_contents(
             statement
             for part in production.get("part") or []
-            for statement in (part or {}).get("referred_to_by") or []
+            for statement in _one(part).get("referred_to_by") or []
         )), artist)
-        dates = _names(production.get("timespan") or {})
+        dates = _names(production.get("timespan"))
         date_str = dates[0] if dates else "Unknown Date"
         materials = _contents(obj.get("referred_to_by"), AAT_MATERIAL_STATEMENT)
         raw_medium = materials[0] if materials else ""

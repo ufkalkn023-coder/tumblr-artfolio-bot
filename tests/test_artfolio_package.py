@@ -347,6 +347,33 @@ class TestRijksmuseumSource(unittest.TestCase):
         self.assertIsNone(self.rijks.fetch_artwork(set(), "Painting"))
         self.assertEqual(self.rijks.last_fetch_stats["rejected_quality"], 1)
 
+    def test_list_shaped_timespan_uses_first_entry(self):
+        """Regresyon (üretim 2026-12-11): çok yapımcılı eserlerde timespan listedir."""
+        obj = rijks_object()
+        obj["produced_by"]["timespan"] = [
+            {"identified_by": [{"type": "Name", "content": "1751 - 1807", "language": [EN]}]},
+            {"identified_by": [{"type": "Name", "content": "1788 - 1835", "language": [EN]}]},
+        ]
+        self._serve(obj)
+        artwork = self.rijks.fetch_artwork(set(), "Painting")
+        self.assertIsNotNone(artwork)
+        self.assertEqual(artwork.date, "1751 - 1807")
+        self.assertEqual(self.rijks.last_fetch_health.status.value, "success")
+
+    def test_malformed_object_is_skipped_not_a_source_failure(self):
+        bad = rijks_object()
+        bad["produced_by"] = "unexpected"
+        bad["identified_by"] = 42
+        search = FakeResponse({"orderedItems": [
+            {"id": "https://id.rijksmuseum.nl/1"}, {"id": "https://id.rijksmuseum.nl/2"},
+        ]})
+        self.rijks.session.get = Mock(side_effect=[search, FakeResponse(bad), FakeResponse(rijks_object())])
+        with patch("artfolio.sources.rijksmuseum.random.shuffle"):
+            artwork = self.rijks.fetch_artwork(set(), "Painting")
+        self.assertIsNotNone(artwork)
+        self.assertEqual(self.rijks.last_fetch_stats["rejected_other"], 1)
+        self.assertEqual(self.rijks.last_fetch_health.status.value, "success")
+
     def test_retired_legacy_api_key_is_gone(self):
         """Eski anahtarlı API 410 döner; yapılandırmada ölü anahtar tutulmaz."""
         self.assertFalse(hasattr(config, "RIJKSMUSEUM_API_KEY"))
