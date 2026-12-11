@@ -9,6 +9,7 @@ import requests
 
 from artfolio.domain.artwork import Artwork
 from artfolio.scoring.scorer import ArtworkScorer
+from artfolio.scoring.source_fairness import fair_score
 
 from .base import _sanitize_reason, HTTP_TIMEOUT, MuseumSource, is_persisted_duplicate, logger
 from http_requests import request_with_bounded_retry
@@ -125,6 +126,7 @@ class SMKSource(MuseumSource):
                     object_name="", image_url=image_url,
                     is_highlight=False, has_additional_images=False, on_view=item.get("on_display", False)
                 )
+                score = fair_score(score, "smk")
 
                 logger.debug(f"SMK ID {artwork_id} Değerlendirmesi: {log_summary}")
                 self.scoring_telemetry.record_scored(

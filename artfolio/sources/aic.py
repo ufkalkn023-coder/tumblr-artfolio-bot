@@ -13,6 +13,7 @@ import requests
 
 from artfolio.domain.artwork import Artwork
 from artfolio.scoring.scorer import ArtworkScorer
+from artfolio.scoring.source_fairness import fair_score
 
 from .base import _sanitize_reason, HTTP_TIMEOUT, MuseumSource, is_persisted_duplicate, logger
 from http_requests import (
@@ -183,6 +184,7 @@ class AICSource(MuseumSource):
                     has_additional_images=True,
                     on_view=is_on_view
                 )
+                score = fair_score(score, "aic")
 
                 logger.debug(f"AIC ID {artwork_id} Değerlendirmesi: {log_summary}")
                 self.scoring_telemetry.record_scored(
