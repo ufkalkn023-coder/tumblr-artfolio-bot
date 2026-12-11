@@ -34,8 +34,14 @@ def posts_due_this_run(
         1 ile max_posts arasında (dahil) bir tam sayı. Koşu tetiklendiyse en az
         bir deneme yapılır; böylece mevcut "her koşu bir yayın" davranışı korunur.
     """
-    # TODO(ufuk): telafi politikası — aşağıya bak.
-    return 1
+    # Geçmiş yok ya da saat kayması (son yayın "gelecekte"): tek deneme.
+    if last_published_at is None or now <= last_published_at:
+        return 1
+    # Kaçırılan tam aralık sayısı. Bir aralık dolmadan tetiklenen koşu (0)
+    # yine bir deneme yapar; uzun boşluklar üst sınırda kesilir ki akışa tek
+    # seferde yığın düşmesin.
+    missed_intervals = int((now - last_published_at).total_seconds() // (interval_minutes * 60))
+    return max(1, min(missed_intervals, max_posts))
 
 
 def _last_published_at(store: PublicationStateStore) -> Optional[datetime]:

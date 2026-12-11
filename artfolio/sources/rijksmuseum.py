@@ -10,11 +10,17 @@ Eski www.rijksmuseum.nl/api (anahtarlı) 410 Gone döner. Yeni uçlar anahtarsı
 
 Yayın hakkı (fail-closed): yalnızca görselin kendi DigitalObject kaydı Public
 Domain Mark 1.0 veya CC0 1.0 beyan ediyorsa yayınlanabilir. Beyan yoksa ret.
+
+Highlight havuzu: rastgele arama müzenin ~1000 eserlik "Top 1000" seçkisine
+nadiren denk gelir (highlight olmayan eserlerin tavanı ~65). Önce repodaki
+anlık görüntüden (data/rijksmuseum_top1000.json, scripts/refresh_rijksmuseum_top1000.py)
+hedef türdeki adaylar denenir; uygun eser çıkmazsa arama yoluna düşülür.
 """
 
 import json
 import random
 import re
+from pathlib import Path
 from typing import Iterable, List, Optional, Set
 
 import config
@@ -44,6 +50,35 @@ PUBLISHABLE_LICENSES = frozenset({
 
 _OBJECT_ID_PATTERN = re.compile(r"^https://id\.rijksmuseum\.nl/(\d+)$")
 _PARENTHETICAL = re.compile(r"\s*\([^)]*\)\s*$")
+
+TOP_1000_SNAPSHOT = Path(__file__).resolve().parents[2] / "data" / "rijksmuseum_top1000.json"
+# OAI-PMH setSpec'leri: yalnızca aday ön filtresi; hak kararı nesne lisansından verilir.
+PUBLIC_DOMAIN_SET = "260239"
+MEDIUM_SETS = {
+    "painting": "261208",
+    "sculpture": "26126",
+    "drawing": "26133",
+}
+
+
+def load_top1000_snapshot(path: Path = TOP_1000_SNAPSHOT) -> List[dict]:
+    """Anlık görüntü kayıtları; eksik/bozuk dosyada boş liste (arama yolu sürer)."""
+    try:
+        with open(path, encoding="utf-8") as fh:
+            records = json.load(fh).get("records")
+    except FileNotFoundError:
+        logger.warning("source=rijksmuseum highlight_snapshot_missing")
+        return []
+    except (OSError, ValueError, AttributeError) as e:
+        logger.warning("source=rijksmuseum highlight_snapshot_invalid type=%s", type(e).__name__)
+        return []
+    if not isinstance(records, list):
+        logger.warning("source=rijksmuseum highlight_snapshot_invalid type=records")
+        return []
+    return [
+        r for r in records
+        if isinstance(r, dict) and isinstance(r.get("id"), str) and isinstance(r.get("sets"), list)
+    ]
 
 
 def _one(value) -> dict:
@@ -145,6 +180,50 @@ class RijksmuseumSource(MuseumSource):
         periods = self.CENTURIES if search_type in self.CENTURY_GRANULARITY_TYPES else self.DECADES
         return f"{random.choice(periods)}*"
 
+    # Top 1000 eserlerinin çoğu eşiği geçer; birkaç detay isteği yeterlidir.
+    MAX_HIGHLIGHT_FETCHES = 6
+    _top1000_records: Optional[List[dict]] = None
+
+    def _highlight_candidates(self, search_type: str, posted_ids: Set[str]) -> List[str]:
+        """Hedef türdeki, kamu malı işaretli, daha önce yayınlanmamış Top 1000 kimlikleri (karışık)."""
+        medium_set = MEDIUM_SETS.get(search_type)
+        if medium_set is None:
+            return []
+        if self._top1000_records is None:
+            self._top1000_records = load_top1000_snapshot()
+        ids = [
+            r["id"] for r in self._top1000_records
+            if PUBLIC_DOMAIN_SET in r["sets"] and medium_set in r["sets"] and r["id"] not in posted_ids
+        ]
+        random.shuffle(ids)
+        return ids
+
+    def _evaluate_ids(self, object_ids: List[str], search_type: str, stats: dict) -> Optional[Artwork]:
+        """Kimlikleri sırayla değerlendirir; ilk uygun eseri döndürür.
+
+        Operasyonel arızalar (timeout, bağlantı, bozuk JSON) kaynak düzeyine yükselir.
+        """
+        for obj_id in object_ids:
+            try:
+                artwork = self._evaluate(obj_id, search_type, stats)
+            except (requests.Timeout, requests.ConnectionError, json.JSONDecodeError):
+                raise
+            except Exception as e:
+                # Tek bir nesnenin beklenmedik şekli kaynağı arızalı yapmaz;
+                # nesne atlanır, arama sürer.
+                stats["rejected_other"] += 1
+                logger.warning(
+                    "source=rijksmuseum object_parse_failed object_id=%s type=%s detail=%s",
+                    obj_id, type(e).__name__, _sanitize_reason(e),
+                )
+                continue
+            if artwork is not None:
+                stats["eligible"] = 1
+                self._log_fetch_stats(stats)
+                self._record_health_success()
+                return artwork
+        return None
+
     def fetch_artwork(self, posted_ids: Set[str], target_medium: str = None) -> Optional[Artwork]:
         stats = self._start_fetch_stats()
         logger.info(f"Rijksmuseum API taranıyor (Hedef: {target_medium or 'Karışık'})...")
@@ -157,6 +236,20 @@ class RijksmuseumSource(MuseumSource):
         }
 
         try:
+            highlight_ids = self._highlight_candidates(search_type, posted_ids)
+            if highlight_ids:
+                self._set_pool_coverage("rijksmuseum", "partial", 0)  # _evaluate sayaç kaydı bekler
+                stats["candidates"] += len(highlight_ids)
+                logger.info(
+                    "source=rijksmuseum highlight_pool_candidates=%d medium=%s",
+                    len(highlight_ids), search_type,
+                )
+                artwork = self._evaluate_ids(
+                    highlight_ids[:self.MAX_HIGHLIGHT_FETCHES], search_type, stats,
+                )
+                if artwork is not None:
+                    return artwork
+
             resp = request_with_bounded_retry(
                 lambda: self.session.get(self.SEARCH_URL, params=params, timeout=HTTP_TIMEOUT),
                 endpoint="rijksmuseum_search",
@@ -176,7 +269,7 @@ class RijksmuseumSource(MuseumSource):
                 self._log_fetch_stats(stats)
                 return None
 
-            stats["candidates"] = len(object_ids)
+            stats["candidates"] += len(object_ids)
             stats["duplicates"] = sum(1 for oid in object_ids if is_persisted_duplicate(posted_ids, oid))
             self.scoring_telemetry.record_duplicate("rijksmuseum", stats["duplicates"])
             self._set_pool_coverage("rijksmuseum", "partial", 0)
@@ -184,25 +277,12 @@ class RijksmuseumSource(MuseumSource):
             logger.info("source=rijksmuseum candidate_response_count=%d", stats["candidates"])
 
             random.shuffle(object_ids)
-            for obj_id in [oid for oid in object_ids if oid not in posted_ids][:self.MAX_DETAIL_FETCHES]:
-                try:
-                    artwork = self._evaluate(obj_id, search_type, stats)
-                except (requests.Timeout, requests.ConnectionError, json.JSONDecodeError):
-                    raise  # operasyonel arıza: aşağıdaki kaynak düzeyi yakalayıcılar
-                except Exception as e:
-                    # Tek bir nesnenin beklenmedik şekli kaynağı arızalı yapmaz;
-                    # nesne atlanır, arama sürer.
-                    stats["rejected_other"] += 1
-                    logger.warning(
-                        "source=rijksmuseum object_parse_failed object_id=%s type=%s detail=%s",
-                        obj_id, type(e).__name__, _sanitize_reason(e),
-                    )
-                    continue
-                if artwork is not None:
-                    stats["eligible"] = 1
-                    self._log_fetch_stats(stats)
-                    self._record_health_success()
-                    return artwork
+            artwork = self._evaluate_ids(
+                [oid for oid in object_ids if oid not in posted_ids][:self.MAX_DETAIL_FETCHES],
+                search_type, stats,
+            )
+            if artwork is not None:
+                return artwork
 
         except (requests.Timeout, requests.ConnectionError) as e:
             logger.error("source=rijksmuseum api_failure type=%s", type(e).__name__)
