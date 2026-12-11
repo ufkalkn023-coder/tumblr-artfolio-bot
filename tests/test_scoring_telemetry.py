@@ -7,7 +7,9 @@ from unittest.mock import Mock, patch
 
 import config
 from main import export_scoring_telemetry
-from museum_api import Artwork, MuseumAPIClient, ScoringTelemetry
+from artfolio.curation import MuseumAPIClient
+from artfolio.domain import Artwork
+from artfolio.scoring.telemetry import ScoringTelemetry
 
 
 class TestScoringTelemetry(unittest.TestCase):
@@ -76,7 +78,7 @@ class TestScoringTelemetry(unittest.TestCase):
                 return make_artwork("same-selection")
 
             client.fetch_met_artwork = fetch
-            for source in ("aic", "cma", "smk", "harvard"):
+            for source in ("aic", "cma", "smk", "harvard", "rijksmuseum"):
                 setattr(client, f"fetch_{source}_artwork", lambda _posted_ids, _target_medium: None)
 
         enabled = MuseumAPIClient()

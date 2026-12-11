@@ -2,8 +2,10 @@ name: Tumblr Curation Bot
 
 on:
   schedule:
-    # Her saat başı çalış (Günde 24 paylaşım)
-    - cron: '0 * * * *'
+    # Saatlik hedef. Saat başı (:00) GitHub'ın en yoğun anıdır ve zamanlanmış
+    # işler orada en sık atlanır; bu yüzden :17'de tetiklenir. Atlanan koşular
+    # run_budget.py ile bir sonraki koşuda (en fazla MAX_POSTS_PER_RUN) telafi edilir.
+    - cron: '17 * * * *'
   workflow_dispatch: # Manuel tetiklemeye izin ver
 
 concurrency:
@@ -15,10 +17,11 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write # posted_ids.json dosyasını repoya commit & push edebilmek için
+      issues: write   # kaynak sağlığı uyarısı (scripts/source_health_alert.py)
 
     steps:
       - name: Depoyu Klonla
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -31,7 +34,7 @@ jobs:
           git pull --rebase origin main
 
       - name: Python 3.11 Kurulumu
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: '3.11'
           cache: 'pip'
@@ -50,17 +53,33 @@ jobs:
           TUMBLR_OAUTH_SECRET: ${{ secrets.TUMBLR_OAUTH_SECRET }}
           TUMBLR_BLOG_NAME: ${{ secrets.TUMBLR_BLOG_NAME }}
         run: |
-          python main.py
+          # Son yayından beri kaçırılan aralıklar kadar (1..MAX_POSTS_PER_RUN) yayın.
+          # Her main.py çağrısı state'i diskten taze okur; ilk hatada döngü durur
+          # ve çıkış kodu korunur (state commit adımı if: always() ile yine çalışır).
+          posts=$(python run_budget.py | tail -n 1)
+          echo "run_budget posts=$posts"
+          for i in $(seq 1 "$posts"); do
+            echo "::group::Yayın $i/$posts"
+            python main.py
+            echo "::endgroup::"
+          done
 
       - name: Scoring Telemetry Artifact
         if: always()
         continue-on-error: true
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: scoring-telemetry
           path: output/telemetry/scoring-*.json
           if-no-files-found: ignore
           retention-days: 14
+
+      - name: Kaynak Sağlığı Uyarısı (kalıcı arıza → GitHub Issue)
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/source_health_alert.py output/source_health
 
       - name: State Güncelle (publication state Commit & Push)
         if: always() # Rezervasyon kaydedilmiş ama yayın yarıda kalmışsa bile state commit'lensin

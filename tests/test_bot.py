@@ -7,12 +7,10 @@ from unittest.mock import Mock, patch
 
 import requests
 
-from museum_api import (
-    Artwork,
-    ArtworkScorer,
-    MuseumAPIClient,
-    build_aic_iiif_image_url,
-)
+from artfolio.curation import MuseumAPIClient
+from artfolio.domain import Artwork
+from artfolio.scoring import ArtworkScorer
+from artfolio.sources.aic import build_aic_iiif_image_url
 from tumblr_poster import (
     TumblrPoster,
     artist_internal_tag,
@@ -23,7 +21,7 @@ from tumblr_poster import (
     normalize_medium_display,
 )
 import config
-from _mock_tumblr_credentials import apply_mock_tumblr_credentials
+from tests._mock_tumblr_credentials import apply_mock_tumblr_credentials
 from http_requests import JSON_REQUEST_HEADERS, MAX_TRANSIENT_HTTP_ATTEMPTS
 
 
@@ -229,6 +227,7 @@ class TestTumblrBot(unittest.TestCase):
         self.museum_client.fetch_aic_artwork = Mock()
         self.museum_client.fetch_cma_artwork = make_fetcher("cma")
         self.museum_client.fetch_smk_artwork = make_fetcher("smk")
+        self.museum_client.fetch_rijksmuseum_artwork = make_fetcher("rijksmuseum")
         self.museum_client.fetch_harvard_artwork = make_fetcher("harvard", harvard_artwork)
 
         with patch("artfolio.sources.aic.AIC_PUBLISHING_ENABLED", False), \
@@ -239,7 +238,7 @@ class TestTumblrBot(unittest.TestCase):
 
         self.assertEqual(artwork.id, "harvard-1")
         self.assertEqual(repeated_artwork.id, "harvard-1")
-        self.assertEqual(calls, ["met", "cma", "smk", "harvard"] * 2)
+        self.assertEqual(calls, ["met", "cma", "smk", "rijksmuseum", "harvard"] * 2)
         self.museum_client.fetch_aic_artwork.assert_not_called()
         self.assertNotIn("aic", self.museum_client.scoring_telemetry.sources)
         self.assertNotIn("aic", self.museum_client.pool_telemetry.sources)

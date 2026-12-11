@@ -11,8 +11,9 @@ import unittest
 from unittest.mock import Mock, patch
 
 import config
-from _mock_tumblr_credentials import apply_mock_tumblr_credentials
-from museum_api import Artwork, MuseumAPIClient
+from tests._mock_tumblr_credentials import apply_mock_tumblr_credentials
+from artfolio.curation import MuseumAPIClient
+from artfolio.domain import Artwork
 from tumblr_poster import TumblrPoster
 
 # Kaynak normalizasyon testleri yalnızca hak alanlarını doğrular; eserlerin
@@ -316,7 +317,7 @@ class TestSelectionRightsGate(unittest.TestCase):
         self.client = MuseumAPIClient()
 
     def _configure_single_source(self, source, artwork, eligible=0, rejected_quality=0):
-        for other in ("met", "aic", "cma", "smk", "harvard"):
+        for other in ("met", "aic", "cma", "smk", "harvard", "rijksmuseum"):
             if other == source:
                 def fetch(_posted_ids, _target_medium):
                     self.client.last_fetch_stats = {

@@ -17,6 +17,7 @@ from artfolio.curation.diversity import (
     MEDIUM_CONSECUTIVE_LIMIT,
     SOURCE_CONSECUTIVE_LIMIT,
     SOURCE_LIMIT_RELAXED,
+    UNKNOWN_ARTIST_CONSECUTIVE_LIMIT,
     FeedDiversityPolicy,
     normalize_artist_name,
 )
@@ -137,6 +138,7 @@ class TestArtistCooldown(unittest.TestCase):
             artist_cooldown_posts=cooldown,
             source_max_consecutive_posts=99,
             medium_max_consecutive_posts=99,
+            unknown_artist_max_consecutive_posts=0,
         )
 
     def test_artist_inside_window_is_rejected(self):
@@ -209,10 +211,92 @@ class TestConsecutiveLimits(unittest.TestCase):
         self.assertIsNone(self.policy(history).rejection_reason(make_artwork(medium_type="Sculpture")))
 
 
+class TestUnknownArtistLimit(unittest.TestCase):
+    def policy(self, history, limit=1):
+        return FeedDiversityPolicy(
+            history,
+            artist_cooldown_posts=0,
+            source_max_consecutive_posts=99,
+            medium_max_consecutive_posts=99,
+            unknown_artist_max_consecutive_posts=limit,
+        )
+
+    def test_unknown_after_unknown_is_rejected(self):
+        history = [published(1, artist="Unknown Artist")]
+        self.assertEqual(
+            self.policy(history).rejection_reason(make_artwork(artist="Anonymous")),
+            UNKNOWN_ARTIST_CONSECUTIVE_LIMIT,
+        )
+
+    def test_known_artist_after_unknown_is_allowed(self):
+        history = [published(1, artist="Unknown Artist")]
+        self.assertIsNone(self.policy(history).rejection_reason(make_artwork()))
+
+    def test_unknown_after_known_is_allowed(self):
+        self.assertIsNone(
+            self.policy([published(1)]).rejection_reason(make_artwork(artist="Unknown Artist"))
+        )
+
+    def test_limit_counts_consecutive_run(self):
+        history = [published(2, artist="Unknown"), published(1, artist="Claude Monet")]
+        candidate = make_artwork(artist="Unknown Artist")
+        self.assertIsNone(self.policy(history, limit=2).rejection_reason(candidate))
+        history = [published(2, artist="Unknown"), published(1, artist="Anonymous")]
+        self.assertEqual(
+            self.policy(history, limit=2).rejection_reason(candidate),
+            UNKNOWN_ARTIST_CONSECUTIVE_LIMIT,
+        )
+
+    def test_legacy_record_without_artist_is_not_counted_as_unknown(self):
+        history = [published(1, artist="")]
+        self.assertIsNone(self.policy(history).rejection_reason(make_artwork(artist="Unknown Artist")))
+
+    def test_zero_disables_rule(self):
+        history = [published(1, artist="Unknown Artist")]
+        self.assertIsNone(self.policy(history, limit=0).rejection_reason(make_artwork(artist="Unknown")))
+
+    def test_selection_relaxes_when_only_unknown_candidates_exist(self):
+        """Tercih kuralı tek başına koşuyu öldürmez: en yüksek puanlı aday gevşetilerek seçilir."""
+        history = [published(1, artist="Unknown Artist", museum="old")]
+        client = MuseumAPIClient(
+            recent_published=history,
+            diversity_policy=self.policy(history),
+        )
+        candidates = {
+            "met": make_artwork("met-unknown", museum="met", artist="Unknown", score=85),
+            "cma": make_artwork("cma-unknown", museum="cma", artist="Anonymous", score=90),
+        }
+        for source in ("met", "cma", "smk", "harvard", "rijksmuseum"):
+            def fetch(posted_ids, _medium, source=source):
+                artwork = candidates.get(source)
+                if artwork is not None and artwork.id in posted_ids:
+                    artwork = None
+                client.last_fetch_stats = {
+                    "source": source, "candidates": int(artwork is not None),
+                    "duplicates": 0, "rejected_image": 0, "rejected_quality": 0,
+                    "rejected_other": 0, "rejected_rights": 0,
+                    "eligible": int(artwork is not None),
+                }
+                return artwork
+            setattr(client, f"fetch_{source}_artwork", fetch)
+
+        with patch("artfolio.sources.aic.AIC_PUBLISHING_ENABLED", False), \
+                self.assertLogs("artfolio_bot.museum_api", level="WARNING") as captured:
+            result = client.get_random_artwork({})
+
+        self.assertEqual(result.id, "cma-unknown")
+        self.assertEqual(client.last_run_stats[UNKNOWN_ARTIST_CONSECUTIVE_LIMIT], 2)
+        self.assertEqual(client.last_run_stats[SOURCE_LIMIT_RELAXED], 0)
+        self.assertTrue(any(
+            "diversity_relaxed reason=unknown_artist_consecutive_limit" in line
+            for line in captured.output
+        ))
+
+
 class TestSelectionIntegration(unittest.TestCase):
     @staticmethod
     def _install_fetchers(client, artworks_by_source, calls):
-        for source in ("met", "cma", "smk", "harvard"):
+        for source in ("met", "cma", "smk", "harvard", "rijksmuseum"):
             artwork = artworks_by_source.get(source)
 
             def fetch(_posted_ids, _target_medium, source=source, artwork=artwork):
@@ -295,7 +379,7 @@ class TestSelectionIntegration(unittest.TestCase):
             return artwork
 
         client.fetch_met_artwork = fetch_met
-        for source in ("cma", "smk", "harvard"):
+        for source in ("cma", "smk", "harvard", "rijksmuseum"):
             setattr(client, f"fetch_{source}_artwork", lambda _ids, _medium: None)
 
         with patch("artfolio.sources.aic.AIC_PUBLISHING_ENABLED", False), \
@@ -311,7 +395,7 @@ class TestSelectionIntegration(unittest.TestCase):
         history = [published(1, artist="Claude Monet", museum="old-source")]
         client = MuseumAPIClient(recent_published=history)
         client.fetch_met_artwork = lambda _ids, _medium: None
-        for source in ("smk", "harvard"):
+        for source in ("smk", "harvard", "rijksmuseum"):
             setattr(client, f"fetch_{source}_artwork", lambda _ids, _medium: None)
 
         def cma_item(artwork_id, artist):
@@ -398,7 +482,7 @@ class TestSelectionIntegration(unittest.TestCase):
             return make_artwork("blocked", museum="met")
 
         met.fetch_artwork = fetch
-        for source in ("cma", "smk", "harvard"):
+        for source in ("cma", "smk", "harvard", "rijksmuseum"):
             setattr(client, f"fetch_{source}_artwork", lambda _ids, _medium: None)
 
         with patch("artfolio.sources.aic.AIC_PUBLISHING_ENABLED", False), \

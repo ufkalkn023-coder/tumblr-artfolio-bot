@@ -1,9 +1,8 @@
 """
-test_artfolio_package.py - artfolio paket yapısı ve uyumluluk cephesi testleri.
+test_artfolio_package.py - artfolio paket yapısı ve kaynak adaptörü testleri.
 
 Kapsam:
-  - museum_api uyumluluk cephesi: import uyumluluğu + kimlik (identity) garantileri
-  - Bağımlılık yönü: kanonik modüller asla cepheyi (museum_api) import etmez
+  - Kaldırılan museum_api cephesinin hiçbir modülde geri gelmemesi
   - Doğrudan adaptör testleri: her kaynak sınıfı kendi modülünden kurulur,
     sağlayıcı HTTP'si mock'lanır (gerçek ağ yok)
   - AIC devre dışı bayrağının yeni kanonik patch yolu
@@ -16,15 +15,9 @@ from pathlib import Path
 from unittest.mock import Mock, patch
 
 import config
-import museum_api
 
-import artfolio.curation.museum_client as museum_client_module
-import artfolio.domain.artwork as artwork_module
-import artfolio.scoring.scorer as scorer_module
-import artfolio.scoring.telemetry as telemetry_module
 from artfolio.curation import MuseumAPIClient
 from artfolio.domain import Artwork
-from artfolio.scoring import ArtworkScorer
 from artfolio.sources import (
     AICSource,
     CMASource,
@@ -32,7 +25,6 @@ from artfolio.sources import (
     MetSource,
     SMKSource,
 )
-from artfolio.sources.aic import build_aic_iiif_image_url
 
 
 class FakeResponse:
@@ -48,30 +40,7 @@ def build_client():
     return MuseumAPIClient()
 
 
-class TestCompatibilityFacade(unittest.TestCase):
-
-    def test_facade_reexports_public_symbols(self):
-        """Kök museum_api import'ları değişmeden çalışmaya devam eder."""
-        from museum_api import Artwork as FArtwork
-        from museum_api import ArtworkScorer as FScorer
-        from museum_api import MuseumAPIClient as FClient
-        from museum_api import ScoringTelemetry as FTelemetry
-        from museum_api import CandidatePoolTelemetry as FPool
-        from museum_api import build_aic_iiif_image_url as FBuilder
-
-        self.assertIs(FArtwork, Artwork)
-        self.assertIs(FScorer, ArtworkScorer)
-        self.assertIs(FClient, MuseumAPIClient)
-        self.assertIs(FTelemetry, museum_client_module.ScoringTelemetry)
-        self.assertIs(FPool, museum_client_module.CandidatePoolTelemetry)
-        self.assertIs(FBuilder, build_aic_iiif_image_url)
-
-    def test_facade_symbols_are_canonical_module_objects(self):
-        """Cephe sembolleri kanonik modül nesneleriyle kimliktir (aynı sınıf)."""
-        self.assertIs(museum_api.Artwork, artwork_module.Artwork)
-        self.assertIs(museum_api.ArtworkScorer, scorer_module.ArtworkScorer)
-        self.assertIs(museum_api.ScoringTelemetry, telemetry_module.ScoringTelemetry)
-        self.assertIs(museum_api.MuseumAPIClient, museum_client_module.MuseumAPIClient)
+class TestPackageStructure(unittest.TestCase):
 
     def test_artwork_semantics_preserved(self):
         """Alan modeli: rights alanları ve is_publishable semantiği aynen korunur."""
@@ -87,14 +56,16 @@ class TestCompatibilityFacade(unittest.TestCase):
         artwork.is_public_domain = 1
         self.assertFalse(artwork.is_publishable)  # yalnızca `is True`
 
-    def test_canonical_modules_never_import_facade(self):
-        """Bağımlılık yönü: kanonik artfolio.* modülleri museum_api cephesini import etmez."""
-        package_files = list(Path("artfolio").rglob("*.py"))
+    def test_retired_facade_is_not_imported_anywhere(self):
+        """museum_api cephesi kaldırıldı; hiçbir modül onu geri getirmemeli."""
+        self.assertFalse(Path("museum_api.py").exists())
+        package_files = list(Path("artfolio").rglob("*.py")) + list(Path(".").glob("*.py"))
         self.assertTrue(package_files)
         for py_file in package_files:
             text = py_file.read_text(encoding="utf-8")
-            self.assertNotIn("import museum_api", text, f"{py_file} imports the facade")
-            self.assertNotIn("from museum_api", text, f"{py_file} imports the facade")
+            facade = "museum" + "_api"  # bu dosyanın kendisi eşleşmesin
+            self.assertNotIn(f"\nimport {facade}\n", text, f"{py_file} imports the facade")
+            self.assertNotIn(f"from {facade} import", text, f"{py_file} imports the facade")
 
 
 class TestSourceAdapters(unittest.TestCase):
@@ -144,6 +115,28 @@ class TestSourceAdapters(unittest.TestCase):
         self.assertEqual(artwork.rights_statement, "Public domain")
         self.assertEqual(met.last_fetch_stats["source"], "met")
 
+    def test_met_search_uses_v1_1_and_random_page_within_window(self):
+        """v1 /search emekli (410): v1.1 kullanılır, rastgele sayfa 10.000 penceresinde kalır."""
+        met = self._adapter(MetSource)
+        met.session.get = Mock(side_effect=[
+            FakeResponse({"total": 50_000, "objectIDs": list(range(1, 101))}),
+            FakeResponse({"total": 50_000, "objectIDs": []}),
+        ])
+        with patch("artfolio.sources.met.random.randint", return_value=9_900) as randint:
+            met.fetch_artwork(set())
+        randint.assert_called_once_with(0, MetSource.SEARCH_RESULT_WINDOW - MetSource.SEARCH_PAGE_SIZE)
+        first_url = met.session.get.call_args_list[0].args[0]
+        self.assertIn("/v1.1/search", first_url)
+        second_params = met.session.get.call_args_list[1].kwargs["params"]
+        self.assertEqual(second_params["offset"], 9_900)
+        self.assertEqual(second_params["limit"], MetSource.SEARCH_PAGE_SIZE)
+
+    def test_met_search_single_page_needs_no_second_request(self):
+        met = self._adapter(MetSource)
+        met.session.get = Mock(side_effect=[FakeResponse({"total": 0, "objectIDs": None})])
+        self.assertIsNone(met.fetch_artwork(set()))
+        self.assertEqual(met.session.get.call_count, 1)
+
     def test_aic_source_direct_normalization(self):
         aic = self._adapter(AICSource)
         aic.session.post = Mock(return_value=FakeResponse({
@@ -160,6 +153,23 @@ class TestSourceAdapters(unittest.TestCase):
         self.assertEqual(artwork.image_url, "https://images.example/iiif/2/test-image/full/1686,/0/default.jpg")
         self.assertTrue(artwork.is_publishable)
         self.assertEqual(aic.last_fetch_stats["eligible"], 1)
+
+    def test_cma_null_description_does_not_fail_source(self):
+        """Regresyon: CMA bazı eserlerde description=null döner; TypeError kaynağı düşürmemeli."""
+        cma = self._adapter(CMASource)
+        cma.session.get = Mock(return_value=FakeResponse({"data": [{
+            "id": 790, "title": "The Test Sculpture", "description": None,
+            "creators": [{"description": "Auguste Rodin (French, 1840-1917)"}],
+            "creation_date": "1904", "technique": "Bronze", "type": "Sculpture",
+            "department": "Sculpture", "culture": ["French"],
+            "images": {"web": {"url": "https://example.com/thinker.jpg"}},
+            "current_location": "Gallery 1", "share_license_status": "CC0",
+            "url": "https://www.clevelandart.org/art/collection/790",
+        }]}))
+        artwork = cma.fetch_artwork(set())
+        self.assertIsNotNone(artwork)
+        self.assertEqual(cma.last_fetch_health.status.value, "success")
+        self.assertTrue(artwork.alt_text.startswith("The Test Sculpture by Auguste Rodin"))
 
     def test_cma_source_direct_rights_gate(self):
         cma = self._adapter(CMASource)
@@ -239,13 +249,107 @@ class TestSourceAdapters(unittest.TestCase):
         self.assertIn("aic", payload["pool"]["sources"])
 
 
-class TestRijksmuseumStatus(unittest.TestCase):
+EN = {"id": "http://vocab.getty.edu/aat/300388277"}
+NL = {"id": "http://vocab.getty.edu/aat/300388256"}
 
-    def test_no_rijksmuseum_adapter_is_invented(self):
-        """Rijksmuseum yalnızca config/state iskeletidir; uydurma adaptör yoktur."""
-        from artfolio import sources
-        self.assertFalse(hasattr(sources, "RijksmuseumSource"))
-        self.assertFalse(hasattr(museum_api, "RijksmuseumSource"))
+
+def rijks_object(license_uri="https://creativecommons.org/publicdomain/mark/1.0/", artist="Rembrandt van Rijn (mentioned on object)"):
+    """Canlı id.rijksmuseum.nl yanıtının (Linked Art) küçültülmüş hali."""
+    return {
+        "id": "https://id.rijksmuseum.nl/200107928",
+        "type": "HumanMadeObject",
+        "identified_by": [
+            {"type": "Name", "content": "De Nachtwacht", "language": [NL]},
+            {"type": "Name", "content": "The Night Watch", "language": [EN]},
+            {"type": "Identifier", "content": "SK-C-5"},
+        ],
+        "produced_by": {
+            "type": "Production",
+            "referred_to_by": [{"type": "LinguisticObject", "content": artist, "language": [EN]}],
+            "part": [{"referred_to_by": [{"content": "painter: Rembrandt van Rijn, Amsterdam", "language": [EN]}]}],
+            "timespan": {"identified_by": [{"type": "Name", "content": "1642", "language": [EN]}]},
+        },
+        "referred_to_by": [
+            {"content": "olieverf op doek", "language": [NL],
+             "classified_as": [{"id": "http://vocab.getty.edu/aat/300435429"}]},
+            {"content": "oil on canvas", "language": [EN],
+             "classified_as": [{"id": "http://vocab.getty.edu/aat/300435429"}]},
+            {"content": "height 379.5 cm x width 453.5 cm", "language": [EN],
+             "classified_as": [{"id": "http://vocab.getty.edu/aat/300435430"}]},
+        ],
+        "current_location": {"type": "Place"},
+        "member_of": [{"id": "https://id.rijksmuseum.nl/260213"}, {"id": "https://id.rijksmuseum.nl/260239"}],
+        "subject_of": [
+            {"digitally_carried_by": [{
+                "type": "DigitalObject",
+                "access_point": [{"id": "https://iiif.micr.io/PJEZO/full/max/0/default.jpg"}],
+                "referred_to_by": [{"_label": "Public Domain", "content": license_uri}],
+            }]},
+            {"digitally_carried_by": [{
+                "format": "text/html",
+                "access_point": [{"id": "https://www.rijksmuseum.nl/nl/collectie/object/SK-C-5--abc"}],
+            }]},
+        ],
+    }
+
+
+class TestRijksmuseumSource(unittest.TestCase):
+
+    def setUp(self):
+        self.client = build_client()
+        self.rijks = self.client._sources["rijksmuseum"]
+
+    def _serve(self, obj, ids=("200107928",)):
+        search = FakeResponse({"orderedItems": [
+            {"id": f"https://id.rijksmuseum.nl/{oid}", "type": "HumanMadeObject"} for oid in ids
+        ]})
+        self.rijks.session.get = Mock(side_effect=[search, FakeResponse(obj)])
+
+    def test_normalizes_linked_art_object(self):
+        self._serve(rijks_object())
+        artwork = self.rijks.fetch_artwork(set(), "Painting")
+        self.assertIsNotNone(artwork)
+        self.assertEqual(artwork.museum, "rijksmuseum")
+        self.assertEqual(artwork.id, "200107928")
+        self.assertEqual(artwork.title, "The Night Watch")
+        self.assertEqual(artwork.artist, "Rembrandt van Rijn")
+        self.assertEqual(artwork.date, "1642")
+        self.assertEqual(artwork.raw_medium, "oil on canvas")
+        self.assertEqual(artwork.medium_type, "Painting")
+        self.assertEqual(artwork.image_url, "https://iiif.micr.io/PJEZO/full/2000,/0/default.jpg")
+        self.assertEqual(
+            artwork.original_source_url,
+            "https://www.rijksmuseum.nl/en/collection/object/SK-C-5--abc",
+        )
+        self.assertTrue(artwork.is_publishable)
+        search_params = self.rijks.session.get.call_args_list[0].kwargs["params"]
+        self.assertEqual(search_params["type"], "painting")
+        self.assertRegex(search_params["creationDate"], r"^1[5-8]\d\*$")
+
+    def test_image_without_public_domain_license_is_rejected(self):
+        self._serve(rijks_object(license_uri="https://www.rijksmuseum.nl/en/copyright"))
+        self.assertIsNone(self.rijks.fetch_artwork(set(), "Painting"))
+        self.assertEqual(self.rijks.last_fetch_stats["rejected_rights"], 1)
+        self.assertEqual(self.rijks.last_fetch_health.status.value, "success")
+
+    def test_already_posted_ids_are_not_fetched(self):
+        search = FakeResponse({"orderedItems": [{"id": "https://id.rijksmuseum.nl/200107928"}]})
+        self.rijks.session.get = Mock(side_effect=[search])
+        self.assertIsNone(self.rijks.fetch_artwork({"200107928"}, "Painting"))
+        self.assertEqual(self.rijks.session.get.call_count, 1)
+        self.assertEqual(self.rijks.last_fetch_stats["duplicates"], 1)
+
+    def test_without_highlight_set_master_painting_stays_below_threshold(self):
+        """Top 100/1000 üyeliği highlight sinyalidir; olmadan bu eser 80'in altında kalır."""
+        obj = rijks_object()
+        obj["member_of"] = [{"id": "https://id.rijksmuseum.nl/260239"}]
+        self._serve(obj)
+        self.assertIsNone(self.rijks.fetch_artwork(set(), "Painting"))
+        self.assertEqual(self.rijks.last_fetch_stats["rejected_quality"], 1)
+
+    def test_retired_legacy_api_key_is_gone(self):
+        """Eski anahtarlı API 410 döner; yapılandırmada ölü anahtar tutulmaz."""
+        self.assertFalse(hasattr(config, "RIJKSMUSEUM_API_KEY"))
 
 
 if __name__ == "__main__":

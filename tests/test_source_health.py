@@ -141,6 +141,26 @@ class TestCircuitStateMachine(unittest.TestCase):
         self.clock.advance(10)  # toplam 300s reopen sonrası
         self.assertTrue(self.health.can_attempt("met"))
 
+    def test_permanent_failure_opens_circuit_immediately(self):
+        """410 (uç nokta emekli) eşik beklemeden devreyi açar."""
+        self.health.record_failure("met", "http_410")
+        snapshot = self.health.snapshot()
+        self.assertEqual(snapshot["met"]["state"], "open")
+        self.assertTrue(snapshot["met"]["permanent"])
+        self.assertEqual(snapshot["met"]["total_failures"], 1)
+
+    def test_permanent_failure_never_half_opens(self):
+        self.health.record_failure("met", "http_401")
+        self.clock.advance(10_000)
+        self.assertFalse(self.health.can_attempt("met"))
+        self.assertEqual(self.health.snapshot()["met"]["circuit_skips"], 1)
+
+    def test_transient_statuses_are_not_permanent(self):
+        for reason in ("http_403", "http_404", "http_503"):
+            self.health.record_failure(reason, reason)
+            self.assertEqual(self.health.snapshot()[reason]["state"], "closed")
+            self.assertFalse(self.health.snapshot()[reason]["permanent"])
+
     def test_successful_closed_operation_resets_consecutive_failures(self):
         self.health.record_failure("met", "timeout")
         self.health.record_failure("met", "timeout")

@@ -1,0 +1,280 @@
+"""Rijksmuseum (Amsterdam) kaynak adaptörü — Linked Art (JSON-LD) API.
+
+Eski www.rijksmuseum.nl/api (anahtarlı) 410 Gone döner. Yeni uçlar anahtarsızdır:
+
+- Arama:  https://data.rijksmuseum.nl/search/collection  → yalnızca nesne URI'leri
+          (sayfa başı 100, opak pageToken). Çeşitlilik için rastgele bir on yıl
+          (`creationDate=165*`) filtresi kullanılır; joker karakterler desteklenir.
+- Nesne:  https://id.rijksmuseum.nl/<sayısal id>  → tek istekte başlık, sanatçı,
+          tarih, teknik, ölçüler, IIIF görsel ve GÖRSEL BAZLI hak beyanı.
+
+Yayın hakkı (fail-closed): yalnızca görselin kendi DigitalObject kaydı Public
+Domain Mark 1.0 veya CC0 1.0 beyan ediyorsa yayınlanabilir. Beyan yoksa ret.
+"""
+
+import json
+import random
+import re
+from typing import Iterable, List, Optional, Set
+
+import config
+import requests
+
+from artfolio.domain.artwork import Artwork
+from artfolio.scoring.scorer import ArtworkScorer
+
+from .base import _sanitize_reason, HTTP_TIMEOUT, MuseumSource, is_persisted_duplicate, logger
+from http_requests import request_with_bounded_retry
+
+AAT_ENGLISH = "http://vocab.getty.edu/aat/300388277"
+AAT_MATERIAL_STATEMENT = "http://vocab.getty.edu/aat/300435429"
+AAT_DIMENSION_STATEMENT = "http://vocab.getty.edu/aat/300435430"
+
+# Müzenin kendi seçkileri ("Top 100", "Top 1000"): Met isHighlight karşılığı.
+HIGHLIGHT_SETS = frozenset({
+    "https://id.rijksmuseum.nl/260213",
+    "https://id.rijksmuseum.nl/260214",
+})
+
+PUBLISHABLE_LICENSES = frozenset({
+    "https://creativecommons.org/publicdomain/mark/1.0/",
+    "https://creativecommons.org/publicdomain/zero/1.0/",
+})
+
+_OBJECT_ID_PATTERN = re.compile(r"^https://id\.rijksmuseum\.nl/(\d+)$")
+_PARENTHETICAL = re.compile(r"\s*\([^)]*\)\s*$")
+
+
+def _contents(entries: Iterable, classification: Optional[str] = None) -> List[str]:
+    """Linked Art Name/LinguisticObject listesinden metinler; İngilizce önce."""
+    english, other = [], []
+    for entry in entries or []:
+        if not isinstance(entry, dict):
+            continue
+        if classification is not None and classification not in {
+            c.get("id") for c in entry.get("classified_as") or [] if isinstance(c, dict)
+        }:
+            continue
+        content = (entry.get("content") or "").strip()
+        if not content:
+            continue
+        languages = {lang.get("id") for lang in entry.get("language") or [] if isinstance(lang, dict)}
+        (english if AAT_ENGLISH in languages else other).append(content)
+    return english + other
+
+
+def _names(obj: dict) -> List[str]:
+    return _contents(
+        entry for entry in obj.get("identified_by") or []
+        if isinstance(entry, dict) and entry.get("type") == "Name"
+    )
+
+
+def _artist(production: dict) -> str:
+    """'Henriëtte Ronner (mentioned on object)' → 'Henriëtte Ronner'."""
+    statements = _contents(production.get("referred_to_by"))
+    if not statements:
+        return ""
+    return _PARENTHETICAL.sub("", statements[0]).strip()
+
+
+def _image_and_license(obj: dict):
+    """subject_of → digitally_carried_by → IIIF access_point + o görselin lisans URI'si."""
+    for subject in obj.get("subject_of") or []:
+        for digital in (subject or {}).get("digitally_carried_by") or []:
+            for access in (digital or {}).get("access_point") or []:
+                url = (access or {}).get("id") or ""
+                if "iiif" not in url:
+                    continue
+                licenses = _contents(digital.get("referred_to_by"))
+                return url, (licenses[0] if licenses else "")
+    return "", ""
+
+
+def _sized_iiif_url(url: str, width: int = 2000) -> str:
+    """full/max görseller 20 MP'yi aşabilir; image_processor sınırları için genişliği sabitler."""
+    return url.replace("/full/max/", f"/full/{width},/")
+
+
+def _public_page(obj: dict) -> str:
+    for subject in obj.get("subject_of") or []:
+        for digital in (subject or {}).get("digitally_carried_by") or []:
+            if (digital or {}).get("format") != "text/html":
+                continue
+            for access in digital.get("access_point") or []:
+                url = (access or {}).get("id") or ""
+                if url.startswith("https://www.rijksmuseum.nl/"):
+                    return url.replace("/nl/collectie/", "/en/collection/")
+    return ""
+
+
+class RijksmuseumSource(MuseumSource):
+    source_id = "rijksmuseum"
+    museum_name = "Rijksmuseum, Amsterdam"
+
+    SEARCH_URL = "https://data.rijksmuseum.nl/search/collection"
+    MAX_DETAIL_FETCHES = 12
+
+    TARGET_TYPE_PARAMS = {
+        "Painting": "painting",
+        "Sculpture": "sculpture",
+        "Drawing": "drawing",
+    }
+    # Koleksiyonun kamu malı yoğunluğu 1500-1899; bu on yıllardan rastgele biri seçilir.
+    DECADES = [f"{century}{decade}" for century in ("15", "16", "17", "18") for decade in range(10)]
+
+    def fetch_artwork(self, posted_ids: Set[str], target_medium: str = None) -> Optional[Artwork]:
+        stats = self._start_fetch_stats()
+        logger.info(f"Rijksmuseum API taranıyor (Hedef: {target_medium or 'Karışık'})...")
+
+        search_type = self.TARGET_TYPE_PARAMS.get(target_medium, "painting")
+        params = {
+            "type": search_type,
+            "imageAvailable": "true",
+            "creationDate": f"{random.choice(self.DECADES)}*",
+        }
+
+        try:
+            resp = request_with_bounded_retry(
+                lambda: self.session.get(self.SEARCH_URL, params=params, timeout=HTTP_TIMEOUT),
+                endpoint="rijksmuseum_search",
+                logger=logger,
+            )
+            if resp.status_code != 200:
+                self._record_health_failure(f"http_{resp.status_code}")
+                logger.error("source=rijksmuseum api_failure type=http_status status=%s", resp.status_code)
+                return None
+
+            object_ids = []
+            for item in resp.json().get("orderedItems") or []:
+                match = _OBJECT_ID_PATTERN.match((item or {}).get("id") or "")
+                if match:
+                    object_ids.append(match.group(1))
+            if not object_ids:
+                self._log_fetch_stats(stats)
+                return None
+
+            stats["candidates"] = len(object_ids)
+            stats["duplicates"] = sum(1 for oid in object_ids if is_persisted_duplicate(posted_ids, oid))
+            self.scoring_telemetry.record_duplicate("rijksmuseum", stats["duplicates"])
+            self._set_pool_coverage("rijksmuseum", "partial", 0)
+            self._safe_pool_operation(self.pool_telemetry.record_duplicate, "rijksmuseum", stats["duplicates"])
+            logger.info("source=rijksmuseum candidate_response_count=%d", stats["candidates"])
+
+            random.shuffle(object_ids)
+            for obj_id in [oid for oid in object_ids if oid not in posted_ids][:self.MAX_DETAIL_FETCHES]:
+                artwork = self._evaluate(obj_id, search_type, stats)
+                if artwork is not None:
+                    stats["eligible"] = 1
+                    self._log_fetch_stats(stats)
+                    self._record_health_success()
+                    return artwork
+
+        except (requests.Timeout, requests.ConnectionError) as e:
+            logger.error("source=rijksmuseum api_failure type=%s", type(e).__name__)
+            self._record_health_failure("timeout" if isinstance(e, requests.Timeout) else "connection_error")
+        except json.JSONDecodeError as e:
+            logger.error("source=rijksmuseum api_failure type=%s", type(e).__name__)
+            self._record_health_failure("malformed_json")
+        except Exception as e:
+            logger.error("source=rijksmuseum api_failure type=%s detail=%s", type(e).__name__, _sanitize_reason(e))
+            self._record_health_failure("internal_error")
+
+        self._log_fetch_stats(stats)
+        return None
+
+    def _evaluate(self, obj_id: str, search_type: str, stats: dict) -> Optional[Artwork]:
+        self.scoring_telemetry.record_evaluated("rijksmuseum")
+        detail_url = f"https://id.rijksmuseum.nl/{obj_id}"
+        obj_resp = request_with_bounded_retry(
+            lambda: self.session.get(
+                detail_url, headers={"Accept": "application/ld+json"}, timeout=HTTP_TIMEOUT,
+            ),
+            endpoint="rijksmuseum_object",
+            logger=logger,
+        )
+        if obj_resp.status_code == 404:
+            stats["rejected_other"] += 1
+            return None
+        if obj_resp.status_code != 200:
+            self._record_health_failure(f"http_{obj_resp.status_code}")
+            return None
+
+        obj = obj_resp.json()
+        self.pool_coverage["rijksmuseum"]["materialized"] += 1
+        self._safe_pool_operation(self.pool_telemetry.record_evaluated, "rijksmuseum")
+
+        image_url, license_uri = _image_and_license(obj)
+        if not image_url:
+            stats["rejected_image"] += 1
+            return None
+
+        names = _names(obj)
+        title = names[0] if names else "Untitled"
+        production = obj.get("produced_by") or {}
+        artist = _artist(production) or "Unknown Artist"
+        artist_bio = next(iter(_contents(
+            statement
+            for part in production.get("part") or []
+            for statement in (part or {}).get("referred_to_by") or []
+        )), artist)
+        dates = _names(production.get("timespan") or {})
+        date_str = dates[0] if dates else "Unknown Date"
+        materials = _contents(obj.get("referred_to_by"), AAT_MATERIAL_STATEMENT)
+        raw_medium = materials[0] if materials else ""
+        dimensions_list = _contents(obj.get("referred_to_by"), AAT_DIMENSION_STATEMENT)
+        dimensions = dimensions_list[0] if dimensions_list else "Unknown dimensions"
+        on_view = bool(obj.get("current_location"))
+        is_highlight = any(
+            (member or {}).get("id") in HIGHLIGHT_SETS for member in obj.get("member_of") or []
+        )
+
+        score, log_summary = ArtworkScorer.calculate_score(
+            title=title, artist=artist, date_str=date_str,
+            raw_medium=raw_medium, classification=search_type, object_name="",
+            image_url=image_url, is_highlight=is_highlight, has_additional_images=False, on_view=on_view,
+        )
+        logger.debug(f"Rijksmuseum ID {obj_id} Değerlendirmesi: {log_summary}")
+        self.scoring_telemetry.record_scored(
+            "rijksmuseum", raw_medium, search_type, "", artist, score, is_highlight, on_view, False,
+        )
+        self._safe_pool_operation(
+            self.pool_telemetry.record_scored,
+            "rijksmuseum", raw_medium, search_type, "", artist, score, is_highlight, on_view, False,
+        )
+
+        if score < config.MINIMUM_QUALITY_SCORE:
+            stats["rejected_quality"] += 1
+            return None
+
+        if license_uri not in PUBLISHABLE_LICENSES:
+            stats["rejected_rights"] += 1
+            logger.warning(
+                "rights_rejection source=rijksmuseum object_id=%s reason=rights_not_publishable",
+                obj_id,
+            )
+            return None
+
+        medium_type = ArtworkScorer.classify_medium(raw_medium, search_type, "")
+        logger.info(f"✓ Rijksmuseum Eseri Onaylandı ({score}/100): '{title}' by {artist} [{medium_type}]")
+        return Artwork(
+            museum="rijksmuseum",
+            id=obj_id,
+            title=title,
+            artist=artist,
+            artist_bio=artist_bio,
+            date=date_str,
+            image_url=_sized_iiif_url(image_url),
+            original_source_url=_public_page(obj) or detail_url,
+            museum_name=self.museum_name,
+            location_info="Rijksmuseum, Amsterdam",
+            dimensions=dimensions,
+            medium_type=medium_type,
+            raw_medium=raw_medium,
+            score=score,
+            style_or_era="Dutch Art",
+            alt_text=f"{title} by {artist}. {raw_medium}.",
+            license_url=license_uri,
+            license_name="Public Domain" if "mark" in license_uri else "CC0 1.0",
+            is_public_domain=True,
+        )

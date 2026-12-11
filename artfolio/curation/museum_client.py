@@ -20,6 +20,7 @@ from artfolio.curation.diversity import (
     MEDIUM_CONSECUTIVE_LIMIT,
     SOURCE_CONSECUTIVE_LIMIT,
     SOURCE_LIMIT_RELAXED,
+    UNKNOWN_ARTIST_CONSECUTIVE_LIMIT,
     FeedDiversityPolicy,
 )
 from artfolio.scoring.telemetry import CandidatePoolTelemetry, ScoringTelemetry
@@ -28,6 +29,7 @@ from artfolio.sources import (
     CMASource,
     HarvardSource,
     MetSource,
+    RijksmuseumSource,
     SMKSource,
 )
 from artfolio.sources import aic as aic_module
@@ -66,6 +68,7 @@ class MuseumAPIClient:
             "cma": CMASource(self.session, self.scoring_telemetry, self.pool_telemetry, self.pool_coverage),
             "smk": SMKSource(self.session, self.scoring_telemetry, self.pool_telemetry, self.pool_coverage),
             "harvard": HarvardSource(self.session, self.scoring_telemetry, self.pool_telemetry, self.pool_coverage),
+            "rijksmuseum": RijksmuseumSource(self.session, self.scoring_telemetry, self.pool_telemetry, self.pool_coverage),
         }
         # Kaynak sağlığı: işlem/koşu başına taze state (kalıcılık yok, run'lar arası taşınmaz).
         self.health = SourceHealthManager()
@@ -116,6 +119,9 @@ class MuseumAPIClient:
 
     def fetch_harvard_artwork(self, posted_ids: Set[str], target_medium: str = None) -> Optional[Artwork]:
         return self._fetch_via("harvard", posted_ids, target_medium)
+
+    def fetch_rijksmuseum_artwork(self, posted_ids: Set[str], target_medium: str = None) -> Optional[Artwork]:
+        return self._fetch_via("rijksmuseum", posted_ids, target_medium)
 
     # --- Shadow pool telemetrisi delegasyonu (test uyumluluğu) -------------
     def _record_aic_pool(self, artworks, posted_ids: Set[str], iiif_url: str = None):
@@ -177,6 +183,7 @@ class MuseumAPIClient:
         museum_fetchers.extend([
             ("cma", self.fetch_cma_artwork),
             ("smk", self.fetch_smk_artwork),
+            ("rijksmuseum", self.fetch_rijksmuseum_artwork),
             ("harvard", self.fetch_harvard_artwork),
         ])
 
@@ -193,13 +200,15 @@ class MuseumAPIClient:
             ARTIST_COOLDOWN: 0,
             SOURCE_CONSECUTIVE_LIMIT: 0,
             MEDIUM_CONSECUTIVE_LIMIT: 0,
+            UNKNOWN_ARTIST_CONSECUTIVE_LIMIT: 0,
             "circuit_skips": 0,
             "eligible": 0,
             SOURCE_LIMIT_RELAXED: 0,
         }
-        # Kalite/hak kapılarını geçip YALNIZCA kaynak-çeşitlilik kilidine takılan
-        # adaylar. Kural bir tercihtir; tek başına kaldığında döngüyü öldürmez.
-        source_limit_blocked: List[Artwork] = []
+        # Kalite/hak kapılarını geçip YALNIZCA tercih niteliğindeki bir çeşitlilik
+        # kilidine (kaynak serisi, bilinmeyen sanatçı serisi) takılan adaylar.
+        # Bu kurallar tek başına kaldığında döngüyü öldürmez.
+        relaxable_blocked: List[tuple] = []
 
         for museum_key, fetcher_func in museum_fetchers:
             # Devre kesici: OPEN kaynak cooldown bitene dek atlanır (içerik reddi değil).
@@ -264,7 +273,16 @@ class MuseumAPIClient:
                     # değildir. Adayı kaybetme; hiçbir kaynak kilidi kıramazsa
                     # en yüksek puanlı adayı kullanıcı adayı olarak sakla.
                     if diversity_reason == SOURCE_CONSECUTIVE_LIMIT:
-                        source_limit_blocked.append(artwork)
+                        relaxable_blocked.append((artwork, diversity_reason))
+                        break
+
+                    # Bilinmeyen sanatçı serisi: aynı kaynakta bilinen sanatçılı
+                    # bir alternatif aranır; bulunamazsa aday gevşetme havuzuna girer.
+                    if diversity_reason == UNKNOWN_ARTIST_CONSECUTIVE_LIMIT:
+                        relaxable_blocked.append((artwork, diversity_reason))
+                        if candidate_number + 1 < MAX_DIVERSITY_CANDIDATES_PER_SOURCE:
+                            posted_set.add_transient(artwork.id)
+                            continue
                         break
 
                     # Tür kilidi de aynı muameleye tabidir: döngüyü tek başına
@@ -301,20 +319,21 @@ class MuseumAPIClient:
                     run_stats[MEDIUM_CONSECUTIVE_LIMIT], run_stats["eligible"], artwork.id,
                 )
                 return artwork
-        if source_limit_blocked:
-            # Hiçbir kaynak çeşitlilik kilidini kıramadı: kural gevşetilir.
+        if relaxable_blocked:
+            # Hiçbir kaynak tercih kilidini kıramadı: kural gevşetilir.
             # Kilit bir estetik tercihtir; döngüyü hiç çalıştırmamaktan iyidir.
             # En yüksek puanlı aday seçilir, kural çalıştırıldı diye RAPORLANIR.
-            fallback = max(source_limit_blocked, key=lambda art: art.score)
+            fallback, relaxed_reason = max(relaxable_blocked, key=lambda item: item[0].score)
             run_stats["source"] = fallback.museum
-            run_stats[SOURCE_LIMIT_RELAXED] += 1
+            if relaxed_reason == SOURCE_CONSECUTIVE_LIMIT:
+                run_stats[SOURCE_LIMIT_RELAXED] += 1
             self.last_run_stats = run_stats
             self.scoring_telemetry.record_selected(fallback.museum, fallback.score)
             self.health.log_summary()
             logger.warning(
                 "diversity_relaxed reason=%s selected=%s score=%d "
-                "note=kural gevşetildi, aday kaynak çeşitliliği kuralını ihlal ediyor",
-                SOURCE_CONSECUTIVE_LIMIT, fallback.id, fallback.score,
+                "note=kural gevşetildi, aday çeşitlilik tercihini ihlal ediyor",
+                relaxed_reason, fallback.id, fallback.score,
             )
             return fallback
         self.last_run_stats = run_stats

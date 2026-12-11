@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Dict, List
 
 import config
-from museum_api import MuseumAPIClient
+from artfolio.curation import MuseumAPIClient
 from publication_state import PublicationStateStore, StateCorruptionError
 from tumblr_poster import TumblrPoster
 from http_requests import safe_url_for_logging
@@ -67,6 +67,18 @@ def export_scoring_telemetry(museum_client, publish_success, output_dir=Path("ou
         logger.info("telemetry_export_success file=%s", output_path)
     except Exception as exc:
         logger.warning("telemetry_export_failure type=%s", type(exc).__name__)
+
+    # Kaynak sağlığı ayrı dosyaya: workflow'daki uyarı adımı (scripts/source_health_alert.py)
+    # bunları okuyup kalıcı arızalar için GitHub Issue açar/kapatır.
+    health_path = Path(output_dir).parent / "source_health" / f"health-{timestamp.strftime('%Y%m%dT%H%M%SZ')}.json"
+    try:
+        health_path.parent.mkdir(parents=True, exist_ok=True)
+        health_path.write_text(
+            json.dumps({"run_timestamp": timestamp.isoformat(), "sources": museum_client.get_source_health()}, indent=2),
+            encoding="utf-8",
+        )
+    except Exception as exc:
+        logger.warning("source_health_export_failure type=%s", type(exc).__name__)
 
 
 def load_posted_ids() -> Dict[str, List[str]]:

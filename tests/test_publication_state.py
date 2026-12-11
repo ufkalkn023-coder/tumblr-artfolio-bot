@@ -17,9 +17,9 @@ from pathlib import Path
 from unittest.mock import Mock, patch
 
 import config
-from _mock_tumblr_credentials import apply_mock_tumblr_credentials
+from tests._mock_tumblr_credentials import apply_mock_tumblr_credentials
 import main
-from museum_api import Artwork
+from artfolio.domain import Artwork
 from publication_state import (
     PublicationRecord,
     PublicationStateStore,
@@ -732,14 +732,20 @@ class TestWorkflowStatePersistence(unittest.TestCase):
                 self.assertEqual(record["museum"], source)
                 self.assertEqual(str(record["artwork_id"]), artwork_id)
                 self.assertIsInstance(record["score"], int)
-                self.assertTrue(record["published_at"])
+                self.assertIn(record["status"], {"reserved", "published", "failed"})
+                # Yalnızca başarılı yayınların zaman damgası olur; 'failed'
+                # (örn. Tumblr "Bad Request") kayıtları meşru olarak boştur.
+                if record["status"] == "published":
+                    self.assertTrue(record["published_at"])
 
         # Dosya okunabilir olmalı: store load sırasında hata vermemeli ve
         # son yayınları (çeşitlilik politikasının girdisi) döndürebilmeli.
         store = PublicationStateStore(Path("publication_state.json")).load()
         published = store.get_recent_published()
-        self.assertGreaterEqual(len(published), len(payload["records"]))
-        # Üretim kayıtları 'published' olduğu için buraya kadar dönmelidir.
+        expected_published = sum(
+            1 for record in payload["records"].values() if record["status"] == "published"
+        )
+        self.assertEqual(len(published), expected_published)
         self.assertTrue(all(record.status == "published" for record in published))
 
 

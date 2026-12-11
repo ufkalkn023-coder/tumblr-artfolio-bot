@@ -1,12 +1,12 @@
 # 🎨 artfolio.db - Otomatik Tumblr Sanat Kürasyon Botu
 
-GitHub Actions üzerinde sıfır maliyetle çalışan ve **saatte bir (günde en fazla 24 yayın denemesi)** tetiklenen bot; The Metropolitan Museum of Art (The Met), Art Institute of Chicago (AIC), Cleveland Museum of Art (CMA), SMK ve Harvard açık koleksiyonlarından **80/100 kalite puanı ve üzerindeki**, eser bazında yayın hakkı doğrulanmış klasik sanat eserlerini derleyip Tumblr'da paylaşır.
+GitHub Actions üzerinde sıfır maliyetle çalışan ve **saatlik hedefle** tetiklenen bot (GitHub'ın atladığı koşular sonraki koşuda telafi edilir, bkz. [Koşu Bütçesi](#️-koşu-bütçesi-ve-zamanlama)); The Metropolitan Museum of Art (The Met), Rijksmuseum, Art Institute of Chicago (AIC), Cleveland Museum of Art (CMA), SMK ve Harvard açık koleksiyonlarından **80/100 kalite puanı ve üzerindeki**, eser bazında yayın hakkı doğrulanmış klasik sanat eserlerini derleyip Tumblr'da paylaşır.
 
 ---
 
 ## 🌟 Temel Özellikler
 
-- **Müze API Entegrasyonları:** The Met, AIC, CMA, SMK ve Harvard adaptörleri. AIC üretimde devre dışıdır; Harvard adayları eser bazlı kamu malı bildirimi bulunmadığı için fail-closed reddedilir.
+- **Müze API Entegrasyonları:** The Met (v1.1 arama), Rijksmuseum (Linked Art), AIC, CMA, SMK ve Harvard adaptörleri. AIC üretimde devre dışıdır; Harvard adayları eser bazlı kamu malı bildirimi bulunmadığı için fail-closed reddedilir.
 - **80/100 Kalite Puanlama Sistemi (ArtworkScorer):**
   - Çözünürlük ve görsel netliği (Maks 25 puan)
   - Müze öne çıkarması (Highlight, On-View galeride sergilenme) (Maks 25 puan)
@@ -37,12 +37,12 @@ Bot, yalnızca yayın hakları sağlayıcının **eser bazlı metadata'sı ile d
 
 | Kaynak | Kullanılan metadata | Yayınlanabilir koşulu | Durum |
 |---|---|---|---|
-| The Met | `isPublicDomain` (eser bazlı) + `rightsAndReproduction` | Objede `isPublicDomain: true` | ✅ Doğrulanmış |
+| The Met | `isPublicDomain` (eser bazlı) + `rightsAndReproduction` | Objede `isPublicDomain: true` | ✅ Doğrulanmış (arama v1.1 uç noktasından; v1/search 2026-10-01'de 410 ile emekliye ayrıldı) |
 | AIC | `is_public_domain` (eser bazlı) | Obje alanı `true` | ✅ Doğrulanmış (kaynak şu an IIIF sorunundan dolayı devre dışı; normalize edilen değer seçim kapısında denenir) |
 | CMA | `share_license_status` (eser bazlı) | `share_license_status == "CC0"` | ✅ Doğrulanmış |
 | SMK | `public_domain` + `license_text` (eser bazlı) | Obje alanı `public_domain: true` | ✅ Doğrulanmış (alan eksikse fail-closed) |
 | Harvard | — | — | ⛔ **Tamamen fail-closed**: API eser bazlı CC0/kamu malı bildirimi içermiyor (`imagepermissionlevel` yalnızca görüntüleme izni verir); tüm Harvard adayları fetch aşamasında hak reddi olarak elenir |
-| Rijksmuseum | — | — | ⛔ Uygulanmamış (anahtar yapılandırmada mevcut, fetcher yok) |
+| Rijksmuseum | Görselin `DigitalObject` lisans beyanı (Linked Art) | Lisans URI'si Public Domain Mark 1.0 veya CC0 1.0 | ✅ Doğrulanmış (anahtarsız API; eski anahtarlı API 410 döndüğü için anahtar kaldırıldı) |
 
 İstatistik notu: fetch ve run özetlerindeki `eligible` sayacı "kalite eşiğini geçen aday" anlamındadır; hak reddi (`rejected_rights`) her zaman ayrı bir sayaçtır ve kalite reddine karışmaz.
 
@@ -90,6 +90,7 @@ Başarılı yayın geçmişi, uygun adaylar arasından seçim yaparken art arda 
 - **Sanatçı bekleme penceresi:** `ARTIST_COOLDOWN_POSTS` (varsayılan `12`) en yeni N başarılı yayın içinde bulunan bir sanatçıyı geçici olarak dışlar; `0` bu kontrolü kapatır. Sanatçı adları yalnızca Unicode normalizasyonu, boşluk birleştirme ve büyük/küçük harf katlama ile eşleştirilir. `Unknown`, `Anonymous`, `Unknown Artist` ve `Unidentified` değerleri sanatçı kimliği oluşturmaz; dolayısıyla bilinmeyen sanatçılar tek bir ortak bekleme kovasına girmez.
 - **Kaynak serisi sınırı:** `SOURCE_MAX_CONSECUTIVE_POSTS` (varsayılan `3`) aynı müzeden dördüncü ardışık yayını engeller.
 - **Tür serisi sınırı:** `MEDIUM_MAX_CONSECUTIVE_POSTS` (varsayılan `3`) aynı içerik türünden dördüncü ardışık yayını engeller.
+- **Bilinmeyen sanatçı serisi sınırı:** `UNKNOWN_ARTIST_MAX_CONSECUTIVE_POSTS` (varsayılan `1`, `0` kapatır) art arda gelen "Unknown Artist"/"Anonymous" yayınlarını sınırlar. Geçmişte yayınların ~%49'u bilinmeyen sanatçıydı. Önce aynı kaynakta bilinen sanatçılı bir alternatif aranır; hiçbir kaynakta yoksa kural kaynak serisi kuralı gibi gevşetilir (`diversity_relaxed reason=unknown_artist_consecutive_limit`). Sanatçı adı kaydedilmemiş eski kayıtlar bilinmeyen sayılmaz.
 - Kurallar yalnızca `published` journal kayıtlarını, yayın zamanına göre en yeniden eskiye doğru değerlendirir. `reserved`, `failed`, belirsiz ve bozuk tarihli kayıtlar geçmişe dahil edilmez.
 - Eski schema-v1 journal kayıtları çeşitlilik alanlarını içermese de okunmaya devam eder; eksik sanatçı veya tür metadata'sı yalnızca ilgili kontrol için bilgi sağlamaz.
 - Duplicate, yayın hakkı ve kalite kapıları çeşitlilikten önce çalışır; çeşitlilik bu güvenlik kararlarını asla geçersiz kılamaz. Çeşitlilik reddi bir kaynağı sağlıksız saymaz ve kalite, hak veya HTTP retry telemetrisini değiştirmez. Uygunsa aynı kaynaktaki sınırlı sayıdaki alternatif denenir; ardından normal kaynak rotasyonu devam eder.
@@ -167,10 +168,21 @@ Her müze kaynağının kendi **işlem-başı (per-run)** sağlık durumu vardı
 
 - **Operasyonel arıza tanımı:** Timeout / ConnectionError (paylaşılan HTTP retry politikası tükendikten sonra, tek mantıksal arıza olarak sayılır), HTTP 5xx/429 kalıcılığı, bozuk JSON, beklenmeyen yanıt şekli.
 - **İçerik sonuçları arıza değildir:** Boş arama, tüm adayların duplicate olması, kalite eşiği altı skor, hak reddi veya hedef tür uyuşmazlığı kaynağın sağlığını bozmaz.
+- **Kalıcı arızalar:** `http_410` (uç nokta emekli) ve `http_401` (kimlik reddi) eşik beklemeden devreyi koşu boyunca kalıcı açar (`source_circuit_opened_permanent`); cooldown sonrası yeniden denenmez. 403/404 bilinçli olarak geçicidir (Cloudflare/hotlink, tek bir silinmiş eser).
 - **Durum makinesi:** `CLOSED` (normal) → ardışık `SOURCE_CIRCUIT_FAILURE_THRESHOLD` (varsayılan 3) arıza → `OPEN` → `SOURCE_CIRCUIT_COOLDOWN_SECONDS` (varsayılan 300s) sonra tek kontrollü `HALF_OPEN` denemesi → başarıda `CLOSED`, arızada tekrar `OPEN`.
 - **OPEN kaynak atlanır:** Seçim sırasında `source_circuit_skipped` log'u ile geçilir ve `circuit_skips` istatistiği artar; kalite/hak reddi sayılmaz.
 - **AIC devre dışı durumu değişmedi:** Yayın bayrağı kapalıyken AIC hiç denenmez, sağlık state'i oluşmaz. Harvard'ın hak fail-closed davranışı operasyonel arıza değildir; eksik API anahtarı da arıza sayılmaz.
+- **Uyarı (GitHub Issue):** Her `main.py` çağrısı `output/source_health/health-*.json` yazar. Üretim workflow'unun son adımı (`scripts/source_health_alert.py`) kalıcı arıza gören kaynak için `source-health` etiketli tek bir issue açar (`Kaynak arızası: <kaynak>`) ve kaynak tekrar başarılı yanıt verdiğinde issue'yu otomatik kapatır. Adım `continue-on-error` ile çalışır; yayını asla etkilemez.
 - **State kalıcı değildir:** Sağlık durumu yalnızca process/koşu içindedir; kaynaklar-arası taşınmaz, yeni `MuseumAPIClient` taze state ile başlar. Koşu sonunda `source_health_summary` satırları loglanır; `client.get_source_health()` programatik anlık görüntü verir.
+
+---
+
+## ⏱️ Koşu Bütçesi ve Zamanlama
+
+GitHub zamanlanmış işleri yoğunlukta atlar: `0 * * * *` cron'u pratikte günde 1-3 koşu üretiyordu. İki önlem:
+
+- **Cron `:17`'de:** Saat başı GitHub'ın en yoğun anıdır; kaydırılmış dakika daha az atlanır.
+- **Telafi:** `run_budget.py` son başarılı yayından beri geçen süreye göre bu koşuda kaç yayın yapılacağını hesaplar (en az 1, en fazla `MAX_POSTS_PER_RUN`, varsayılan `3`; hedef aralık `TARGET_POST_INTERVAL_MINUTES`, varsayılan `60`). Workflow `main.py`'yi bu sayı kadar art arda çağırır; her çağrı state'i diskten taze okuyup atomik yazdığı için duplicate, rezervasyon ve çeşitlilik kuralları ardışık yayınlar arasında da geçerlidir. İlk başarısız çağrıda döngü durur.
 
 ---
 
@@ -186,10 +198,13 @@ Her müze kaynağının kendi **işlem-başı (per-run)** sağlık durumu vardı
 ├── artfolio/                # Çekirdek paket
 │   ├── domain/              # Saf alan modeli (Artwork + yayın hakları alanları)
 │   ├── scoring/             # ArtworkScorer + telemetri (ScoringTelemetry, pool)
-│   ├── sources/             # Müze kaynak adaptörleri (met, aic, cma, smk, harvard)
+│   ├── sources/             # Müze kaynak adaptörleri (met, rijksmuseum, aic, cma, smk, harvard)
 │   └── curation/            # MuseumAPIClient orkestratörü (rotasyon, seçim, istatistik)
 ├── config.py                # Konfigürasyon ve sabitler
-├── museum_api.py            # Uyumluluk cephesi: artfolio.* sembollerini yeniden dışa aktarır
+├── run_budget.py            # Bu koşuda kaç yayın yapılacağını hesaplar (cron telafisi)
+├── scripts/
+│   ├── source_health_alert.py # Kalıcı kaynak arızası → GitHub Issue aç/kapat
+│   └── live_api_check.py    # Elle çalıştırılan canlı müze API kontrolü
 ├── http_requests.py         # Paylaşılan sınırlı retry ve güvenli HTTP log politikası
 ├── publication_state.py     # Yetkili rezervasyon/yayın transaction journal'ı
 ├── tumblr_poster.py         # Tumblr API paylaşım ve dinamik 5 SEO etiket motoru
@@ -199,7 +214,7 @@ Her müze kaynağının kendi **işlem-başı (per-run)** sağlık durumu vardı
 ├── requirements.lock        # Üretilmiş tam sürüm kilidi (elle düzenlenmez)
 ├── requirements-dev.in      # Dev/CI bağımlılıkları (yetkili kaynak)
 ├── requirements-dev.lock    # Üretilmiş tam sürüm kilidi (elle düzenlenmez)
-├── test_bot.py              # Birim ve entegrasyon testleri
+├── tests/                   # Birim ve entegrasyon testleri (ağ ve Tumblr mock'lu)
 └── README.md                # Kurulum ve kullanım kılavuzu
 ```
 
@@ -210,6 +225,7 @@ main.py
   ├── MuseumAPIClient (artfolio/curation)   ← kaynak rotasyonu, seçim, istatistikler
   │      ├── MetSource  ├── AICSource       ← sağlayıcı sorgu/ayrıştırma/hak eşleme
   │      ├── CMASource  ├── SMKSource       (artfolio/sources)
+  │      ├── RijksmuseumSource
   │      └── HarvardSource
   ├── PublicationStateStore (publication_state.py)
   └── TumblrPoster (tumblr_poster.py)
@@ -219,6 +235,6 @@ main.py
 - **scoring:** `ArtworkScorer` ve salt-gözlem telemetrisi (seçime katılmaz).
 - **sources:** Her müze için adaptör — uçlar, sorgu kurulumu, HTTP çağrıları, hak eşlemesi ve `Artwork` normalizasyonu o modüle aittir. Harvard bilinçli olarak fail-closed'tur; AIC üretimde devre dışıdır (`AIC_PUBLISHING_ENABLED`, `artfolio/sources/aic.py`).
 - **curation:** `MuseumAPIClient` yalnızca orkestrasyon yapar; sağlayıcı JSON ayrıştırması içermez.
-- **`museum_api.py`** geçici bir uyumluluk cephesidir — tüm müze mantığı artık `artfolio` paketindendir; yeni kod doğrudan `artfolio.*` import etmelidir.
+- **`museum_api.py` uyumluluk cephesi kaldırıldı;** tüm kod doğrudan `artfolio.*` import eder (logger adı `artfolio_bot.museum_api` üretim log uyumluluğu için korunur).
 
 ---

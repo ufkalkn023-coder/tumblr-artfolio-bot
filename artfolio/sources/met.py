@@ -10,7 +10,7 @@ import requests
 from artfolio.domain.artwork import Artwork
 from artfolio.scoring.scorer import ArtworkScorer
 
-from .base import HTTP_TIMEOUT, MuseumSource, is_persisted_duplicate, logger
+from .base import _sanitize_reason, HTTP_TIMEOUT, MuseumSource, is_persisted_duplicate, logger
 from http_requests import request_with_bounded_retry
 
 
@@ -18,7 +18,14 @@ class MetSource(MuseumSource):
     source_id = "met"
     museum_name = "The Metropolitan Museum of Art, New York"
 
-    SEARCH_URL = "https://collectionapi.metmuseum.org/public/collection/v1/search"
+    # v1/search 2026-10-01'de emekliye ayrıldı (HTTP 410). v1.1 Elastic tabanlıdır,
+    # offset/limit ile sayfalanır ve offset+limit 10.000'i aşamaz.
+    SEARCH_URL = "https://collectionapi.metmuseum.org/public/collection/v1.1/search"
+    SEARCH_PAGE_SIZE = 100
+    SEARCH_RESULT_WINDOW = 10_000
+    # Highlight eserleri puanlamada +20 alır; aramanın bir kısmını bunlara
+    # yönlendirmek eşiği geçen aday oranını artırır.
+    HIGHLIGHT_QUERY_PROBABILITY = 0.5
     OBJECT_URL_TEMPLATE = "https://collectionapi.metmuseum.org/public/collection/v1/objects/{obj_id}"
 
     DEFAULT_SEARCH_TERMS = ["masterpiece", "portrait", "sculpture", "painting", "drawing", "renaissance", "marble", "bronze"]
@@ -46,23 +53,31 @@ class MetSource(MuseumSource):
         params = {
             "isPublicDomain": "true",
             "hasImages": "true",
-            "q": query
+            "q": query,
+            "limit": self.SEARCH_PAGE_SIZE,
+            "offset": 0,
         }
+        if random.random() < self.HIGHLIGHT_QUERY_PROBABILITY:
+            params["isHighlight"] = "true"
 
         try:
-            resp = request_with_bounded_retry(
-                lambda: self.session.get(self.SEARCH_URL, params=params, timeout=HTTP_TIMEOUT),
-                endpoint="met_search",
-                logger=logger,
-            )
-            if resp.status_code != 200:
-                self._record_health_failure(f"http_{resp.status_code}")
-                logger.error("source=met api_failure type=http_status status=%s", resp.status_code)
-                logger.warning(f"The Met arama hatası: HTTP {resp.status_code}")
+            data = self._search(params)
+            if data is None:
                 return None
-
-            data = resp.json()
             object_ids = data.get("objectIDs")
+
+            # İlk sayfa yalnızca toplamı öğrenmek içindir; her koşuda aynı ilk 100
+            # sonuca takılmamak için erişilebilir pencereden rastgele bir sayfa çekilir.
+            total = data.get("total")
+            if isinstance(total, int) and object_ids and total > len(object_ids):
+                reachable = min(total, self.SEARCH_RESULT_WINDOW)
+                max_offset = max(reachable - self.SEARCH_PAGE_SIZE, 0)
+                offset = random.randint(0, max_offset)
+                if offset > 0:
+                    page = self._search(dict(params, offset=offset))
+                    if page is None:
+                        return None
+                    object_ids = page.get("objectIDs") or object_ids
             if not object_ids:
                 self._log_fetch_stats(stats)
                 return None
@@ -87,6 +102,11 @@ class MetSource(MuseumSource):
                     endpoint="met_object",
                     logger=logger,
                 )
+                if obj_resp.status_code == 404:
+                    # Arama indeksinde kalmış ama silinmiş tek bir eser: içerik
+                    # sonucu, kaynak arızası değil.
+                    stats["rejected_other"] += 1
+                    continue
                 if obj_resp.status_code != 200:
                     # Detay isteği retry politikasını tüketti: operasyonel arıza sinyali.
                     self._record_health_failure(f"http_{obj_resp.status_code}")
@@ -201,8 +221,22 @@ class MetSource(MuseumSource):
             logger.error("source=met api_failure type=%s", type(e).__name__)
             self._record_health_failure("malformed_json")
         except Exception as e:
-            logger.error("source=met api_failure type=%s", type(e).__name__)
+            logger.error("source=met api_failure type=%s detail=%s", type(e).__name__, _sanitize_reason(e))
             self._record_health_failure("internal_error")
 
         self._log_fetch_stats(stats)
         return None
+
+    def _search(self, params):
+        """v1.1 arama isteği; HTTP hatasında health kaydı düşer ve None döner."""
+        resp = request_with_bounded_retry(
+            lambda: self.session.get(self.SEARCH_URL, params=params, timeout=HTTP_TIMEOUT),
+            endpoint="met_search",
+            logger=logger,
+        )
+        if resp.status_code != 200:
+            self._record_health_failure(f"http_{resp.status_code}")
+            logger.error("source=met api_failure type=http_status status=%s", resp.status_code)
+            logger.warning(f"The Met arama hatası: HTTP {resp.status_code}")
+            return None
+        return resp.json()
