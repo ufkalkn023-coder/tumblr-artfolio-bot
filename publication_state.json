@@ -4732,6 +4732,20 @@
       "title": "Portrait of Nicolás Matías Fernández Méndez",
       "tumblr_post_id": "828677292476760064"
     },
+    "rijksmuseum:200107929": {
+      "artist_key": "rembrandt van rijn",
+      "artist_name": "Rembrandt van Rijn",
+      "artwork_id": "200107929",
+      "error": "",
+      "medium_type": "Painting",
+      "museum": "rijksmuseum",
+      "published_at": "2026-12-12T01:13:29.256210+00:00",
+      "reserved_at": "2026-12-12T01:13:28.378811+00:00",
+      "score": 90,
+      "status": "published",
+      "title": "The Sampling Officials of the Amsterdam Drapers’ Guild, Known as ‘The Syndics’",
+      "tumblr_post_id": "835754927325364224"
+    },
     "rijksmuseum:200108247": {
       "artist_key": "ferdinand bol",
       "artist_name": "Ferdinand Bol",
