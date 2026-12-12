@@ -4732,6 +4732,20 @@
       "title": "Portrait of Nicolás Matías Fernández Méndez",
       "tumblr_post_id": "828677292476760064"
     },
+    "rijksmuseum:200108247": {
+      "artist_key": "ferdinand bol",
+      "artist_name": "Ferdinand Bol",
+      "artwork_id": "200108247",
+      "error": "",
+      "medium_type": "Painting",
+      "museum": "rijksmuseum",
+      "published_at": "2026-12-12T00:17:04.859153+00:00",
+      "reserved_at": "2026-12-12T00:17:02.255635+00:00",
+      "score": 85,
+      "status": "published",
+      "title": "Consul Titus Manlius Torquatus Orders the Beheading of his Son",
+      "tumblr_post_id": "835751377870405632"
+    },
     "rijksmuseum:200115780": {
       "artist_key": "attributed to borman workshop, attributed to renier van thienen",
       "artist_name": "attributed to Borman workshop, attributed to Renier van Thienen",
