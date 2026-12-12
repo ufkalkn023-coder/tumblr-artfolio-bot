@@ -4774,6 +4774,20 @@
       "title": "The Sampling Officials of the Amsterdam Drapers’ Guild, Known as ‘The Syndics’",
       "tumblr_post_id": "835754927325364224"
     },
+    "rijksmuseum:200107983": {
+      "artist_key": "jan van scorel",
+      "artist_name": "Jan van Scorel",
+      "artwork_id": "200107983",
+      "error": "",
+      "medium_type": "Painting",
+      "museum": "rijksmuseum",
+      "published_at": "2026-12-12T06:49:09.582432+00:00",
+      "reserved_at": "2026-12-12T06:49:08.104685+00:00",
+      "score": 85,
+      "status": "published",
+      "title": "Portrait of Joris van Egmond",
+      "tumblr_post_id": "835776045985775616"
+    },
     "rijksmuseum:200108247": {
       "artist_key": "ferdinand bol",
       "artist_name": "Ferdinand Bol",
