@@ -4816,6 +4816,20 @@
       "title": "Self-portrait",
       "tumblr_post_id": "835758490310082560"
     },
+    "rijksmuseum:200116066": {
+      "artist_key": "jan baptist xavery",
+      "artist_name": "Jan Baptist Xavery",
+      "artwork_id": "200116066",
+      "error": "",
+      "medium_type": "Sculpture",
+      "museum": "rijksmuseum",
+      "published_at": "2026-12-12T04:56:55.782547+00:00",
+      "reserved_at": "2026-12-12T04:56:53.465012+00:00",
+      "score": 85,
+      "status": "published",
+      "title": "Bust of William IV",
+      "tumblr_post_id": "835768985106759680"
+    },
     "rijksmuseum:20028106": {
       "artist_key": "samuel van hoogstraten",
       "artist_name": "Samuel van Hoogstraten",
