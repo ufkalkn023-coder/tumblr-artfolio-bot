@@ -4802,6 +4802,20 @@
       "title": "Consul Titus Manlius Torquatus Orders the Beheading of his Son",
       "tumblr_post_id": "835751377870405632"
     },
+    "rijksmuseum:200109344": {
+      "artist_key": "frans hals",
+      "artist_name": "Frans Hals",
+      "artwork_id": "200109344",
+      "error": "",
+      "medium_type": "Painting",
+      "museum": "rijksmuseum",
+      "published_at": "2026-12-12T08:42:20.850742+00:00",
+      "reserved_at": "2026-12-12T08:42:18.493554+00:00",
+      "score": 85,
+      "status": "published",
+      "title": "Portrait of Jan van de Poll (1597-1678)",
+      "tumblr_post_id": "835783167145394176"
+    },
     "rijksmuseum:200115780": {
       "artist_key": "attributed to borman workshop, attributed to renier van thienen",
       "artist_name": "attributed to Borman workshop, attributed to Renier van Thienen",
