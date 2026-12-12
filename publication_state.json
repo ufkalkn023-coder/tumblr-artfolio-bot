@@ -5123,6 +5123,20 @@
       "status": "published",
       "title": "Portrait of Johanna le Maire (c. 1601-60)",
       "tumblr_post_id": "835825283573710848"
+    },
+    "rijksmuseum:200741": {
+      "artist_key": "paulus joseph gabriël",
+      "artist_name": "Paulus Joseph Gabriël",
+      "artwork_id": "200741",
+      "error": "",
+      "medium_type": "Sculpture",
+      "museum": "rijksmuseum",
+      "published_at": "2026-12-12T22:38:15.497745+00:00",
+      "reserved_at": "2026-12-12T22:38:13.558319+00:00",
+      "score": 85,
+      "status": "published",
+      "title": "Portrait of Cornelis Apostool",
+      "tumblr_post_id": "835835758079246336"
     }
   },
   "schema_version": 1
