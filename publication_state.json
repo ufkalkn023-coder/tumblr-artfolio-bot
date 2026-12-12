@@ -5081,6 +5081,20 @@
       "status": "published",
       "title": "Bust of Piet Hein",
       "tumblr_post_id": "835740749829144577"
+    },
+    "rijksmuseum:2006381": {
+      "artist_key": "nicolaes eliasz pickenoy",
+      "artist_name": "Nicolaes Eliasz Pickenoy",
+      "artwork_id": "2006381",
+      "error": "",
+      "medium_type": "Painting",
+      "museum": "rijksmuseum",
+      "published_at": "2026-12-12T19:51:46.311426+00:00",
+      "reserved_at": "2026-12-12T19:51:44.252480+00:00",
+      "score": 80,
+      "status": "published",
+      "title": "Portrait of Johanna le Maire (c. 1601-60)",
+      "tumblr_post_id": "835825283573710848"
     }
   },
   "schema_version": 1
