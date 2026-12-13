@@ -4984,6 +4984,20 @@
       "title": "Portrait of Jan van de Poll (1597-1678)",
       "tumblr_post_id": "835783167145394176"
     },
+    "rijksmuseum:200109707": {
+      "artist_key": "willem witsen",
+      "artist_name": "Willem Witsen",
+      "artwork_id": "200109707",
+      "error": "",
+      "medium_type": "Painting",
+      "museum": "rijksmuseum",
+      "published_at": "2026-12-13T02:21:27.410971+00:00",
+      "reserved_at": "2026-12-13T02:21:24.663956+00:00",
+      "score": 80,
+      "status": "published",
+      "title": "Gezicht vanaf de Rapenburgwal op de Peperbrug en het pakhuis Sweeden",
+      "tumblr_post_id": "835849799988297728"
+    },
     "rijksmuseum:200115780": {
       "artist_key": "attributed to borman workshop, attributed to renier van thienen",
       "artist_name": "attributed to Borman workshop, attributed to Renier van Thienen",
