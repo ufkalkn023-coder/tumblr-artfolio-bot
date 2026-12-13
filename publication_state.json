@@ -5138,6 +5138,20 @@
       "title": "Justice",
       "tumblr_post_id": "835800712620474368"
     },
+    "rijksmuseum:200116033": {
+      "artist_key": "rombout verhulst",
+      "artist_name": "Rombout Verhulst",
+      "artwork_id": "200116033",
+      "error": "",
+      "medium_type": "Sculpture",
+      "museum": "rijksmuseum",
+      "published_at": "2026-12-13T11:40:52.950441+00:00",
+      "reserved_at": "2026-12-13T11:40:50.702570+00:00",
+      "score": 85,
+      "status": "published",
+      "title": "Model for the tomb of Maerten Harpertsz Tromp",
+      "tumblr_post_id": "835884996567973888"
+    },
     "rijksmuseum:200116066": {
       "artist_key": "jan baptist xavery",
       "artist_name": "Jan Baptist Xavery",
