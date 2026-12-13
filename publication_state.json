@@ -5124,6 +5124,20 @@
       "title": "The Nativity",
       "tumblr_post_id": "835807754496212992"
     },
+    "rijksmuseum:20026622": {
+      "artist_key": "attributed to abraham van beijeren",
+      "artist_name": "attributed to Abraham van Beijeren",
+      "artwork_id": "20026622",
+      "error": "",
+      "medium_type": "Painting",
+      "museum": "rijksmuseum",
+      "published_at": "2026-12-13T07:01:24.933065+00:00",
+      "reserved_at": "2026-12-13T07:01:22.764651+00:00",
+      "score": 80,
+      "status": "published",
+      "title": "Still Life",
+      "tumblr_post_id": "835867413934374912"
+    },
     "rijksmuseum:20026670": {
       "artist_key": "ferdinand bol",
       "artist_name": "Ferdinand Bol",
