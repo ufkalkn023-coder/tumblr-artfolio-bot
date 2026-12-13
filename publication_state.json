@@ -5124,6 +5124,20 @@
       "title": "Bust of William IV",
       "tumblr_post_id": "835768985106759680"
     },
+    "rijksmuseum:200116155": {
+      "artist_key": "andrea del verrocchio",
+      "artist_name": "Andrea del Verrocchio",
+      "artwork_id": "200116155",
+      "error": "",
+      "medium_type": "Sculpture",
+      "museum": "rijksmuseum",
+      "published_at": "2026-12-13T08:53:15.162102+00:00",
+      "reserved_at": "2026-12-13T08:53:12.685744+00:00",
+      "score": 80,
+      "status": "published",
+      "title": "Candlestick",
+      "tumblr_post_id": "835874450205540352"
+    },
     "rijksmuseum:200116229": {
       "artist_key": "attributed to hans kamensetzer",
       "artist_name": "attributed to Hans Kamensetzer",
