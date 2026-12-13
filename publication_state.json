@@ -5082,6 +5082,20 @@
       "title": "Portrait of Joris van Egmond",
       "tumblr_post_id": "835776045985775616"
     },
+    "rijksmuseum:200108024": {
+      "artist_key": "werner van den valckert",
+      "artist_name": "Werner van den Valckert",
+      "artwork_id": "200108024",
+      "error": "",
+      "medium_type": "Painting",
+      "museum": "rijksmuseum",
+      "published_at": "2026-12-13T19:07:26.286233+00:00",
+      "reserved_at": "2026-12-13T19:07:23.990690+00:00",
+      "score": 85,
+      "status": "published",
+      "title": "Portrait of a Goldsmith, Probably Bartholomeus Jansz van Assendelft",
+      "tumblr_post_id": "835913091358294016"
+    },
     "rijksmuseum:200108247": {
       "artist_key": "ferdinand bol",
       "artist_name": "Ferdinand Bol",
