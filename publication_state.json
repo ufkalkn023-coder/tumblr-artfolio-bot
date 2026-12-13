@@ -5278,6 +5278,20 @@
       "title": "Justice",
       "tumblr_post_id": "835800712620474368"
     },
+    "rijksmuseum:200116025": {
+      "artist_key": "attributed to workshop of artus quellinus",
+      "artist_name": "attributed to workshop of Artus Quellinus",
+      "artwork_id": "200116025",
+      "error": "",
+      "medium_type": "Sculpture",
+      "museum": "rijksmuseum",
+      "published_at": "2026-12-13T22:51:30.928362+00:00",
+      "reserved_at": "2026-12-13T22:51:29.165527+00:00",
+      "score": 80,
+      "status": "published",
+      "title": "Frenzy",
+      "tumblr_post_id": "835927189137522688"
+    },
     "rijksmuseum:200116033": {
       "artist_key": "rombout verhulst",
       "artist_name": "Rombout Verhulst",
