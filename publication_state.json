@@ -5306,6 +5306,20 @@
       "title": "Minerva and Cupid",
       "tumblr_post_id": "835916585733652480"
     },
+    "rijksmuseum:200115885": {
+      "artist_key": "adriaen de vries",
+      "artist_name": "Adriaen de Vries",
+      "artwork_id": "200115885",
+      "error": "",
+      "medium_type": "Sculpture",
+      "museum": "rijksmuseum",
+      "published_at": "2026-12-14T07:18:08.005095+00:00",
+      "reserved_at": "2026-12-14T07:18:05.056481+00:00",
+      "score": 80,
+      "status": "published",
+      "title": "Bacchus Finding Ariadne on Naxos",
+      "tumblr_post_id": "835959062688677888"
+    },
     "rijksmuseum:200115891": {
       "artist_key": "hendrick de keyser",
       "artist_name": "Hendrick de Keyser",
