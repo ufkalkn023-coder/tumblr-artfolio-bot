@@ -5208,6 +5208,20 @@
       "title": "Portrait of Jan van de Poll (1597-1678)",
       "tumblr_post_id": "835783167145394176"
     },
+    "rijksmuseum:200109449": {
+      "artist_key": "willem maris",
+      "artist_name": "Willem Maris",
+      "artwork_id": "200109449",
+      "error": "",
+      "medium_type": "Painting",
+      "museum": "rijksmuseum",
+      "published_at": "2026-12-14T01:41:01.259892+00:00",
+      "reserved_at": "2026-12-14T01:40:59.516221+00:00",
+      "score": 80,
+      "status": "published",
+      "title": "Cow beside a Ditch",
+      "tumblr_post_id": "835937853339025408"
+    },
     "rijksmuseum:200109707": {
       "artist_key": "willem witsen",
       "artist_name": "Willem Witsen",
