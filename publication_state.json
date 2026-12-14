@@ -5460,6 +5460,20 @@
       "title": "Bust of William IV",
       "tumblr_post_id": "835768985106759680"
     },
+    "rijksmuseum:200116118": {
+      "artist_key": "louis royer",
+      "artist_name": "Louis Royer",
+      "artwork_id": "200116118",
+      "error": "",
+      "medium_type": "Sculpture",
+      "museum": "rijksmuseum",
+      "published_at": "2026-12-14T13:50:40.483560+00:00",
+      "reserved_at": "2026-12-14T13:50:38.536673+00:00",
+      "score": 85,
+      "status": "published",
+      "title": "Ecce homo",
+      "tumblr_post_id": "835983759268593664"
+    },
     "rijksmuseum:200116155": {
       "artist_key": "andrea del verrocchio",
       "artist_name": "Andrea del Verrocchio",
