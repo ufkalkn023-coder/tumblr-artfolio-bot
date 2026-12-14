@@ -5516,6 +5516,20 @@
       "title": "The Nativity",
       "tumblr_post_id": "835807754496212992"
     },
+    "rijksmuseum:20015924": {
+      "artist_key": "hendrick ter brugghen",
+      "artist_name": "Hendrick ter Brugghen",
+      "artwork_id": "20015924",
+      "error": "",
+      "medium_type": "Painting",
+      "museum": "rijksmuseum",
+      "published_at": "2026-12-14T12:54:54.036159+00:00",
+      "reserved_at": "2026-12-14T12:54:53.052158+00:00",
+      "score": 85,
+      "status": "published",
+      "title": "The Adoration of the Kings",
+      "tumblr_post_id": "835980250341130240"
+    },
     "rijksmuseum:20026622": {
       "artist_key": "attributed to abraham van beijeren",
       "artist_name": "attributed to Abraham van Beijeren",
