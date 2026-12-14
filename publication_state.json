@@ -5278,6 +5278,20 @@
       "title": "Portrait of Jan van de Poll (1597-1678)",
       "tumblr_post_id": "835783167145394176"
     },
+    "rijksmuseum:200109345": {
+      "artist_key": "frans hals",
+      "artist_name": "Frans Hals",
+      "artwork_id": "200109345",
+      "error": "",
+      "medium_type": "Painting",
+      "museum": "rijksmuseum",
+      "published_at": "2026-12-14T16:38:21.897158+00:00",
+      "reserved_at": "2026-12-14T16:38:19.588442+00:00",
+      "score": 85,
+      "status": "published",
+      "title": "Portrait of Duijfje van Gerwen (1618-1658)",
+      "tumblr_post_id": "835994309492965376"
+    },
     "rijksmuseum:200109449": {
       "artist_key": "willem maris",
       "artist_name": "Willem Maris",
