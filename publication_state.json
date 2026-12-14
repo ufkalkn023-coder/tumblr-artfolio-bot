@@ -5432,6 +5432,20 @@
       "title": "Self-portrait",
       "tumblr_post_id": "835758490310082560"
     },
+    "rijksmuseum:200115910": {
+      "artist_key": "gerard van opstal",
+      "artist_name": "Gerard van Opstal",
+      "artwork_id": "200115910",
+      "error": "",
+      "medium_type": "Sculpture",
+      "museum": "rijksmuseum",
+      "published_at": "2026-12-14T18:29:24.926536+00:00",
+      "reserved_at": "2026-12-14T18:29:23.502203+00:00",
+      "score": 80,
+      "status": "published",
+      "title": "Bacchanal of Satyrs and Cupids",
+      "tumblr_post_id": "836001296159031296"
+    },
     "rijksmuseum:200115911": {
       "artist_key": "artus quellinus",
       "artist_name": "Artus Quellinus",
