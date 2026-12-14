@@ -5348,6 +5348,20 @@
       "title": "Justice",
       "tumblr_post_id": "835800712620474368"
     },
+    "rijksmuseum:200115923": {
+      "artist_key": "artus quellinus",
+      "artist_name": "Artus Quellinus",
+      "artwork_id": "200115923",
+      "error": "",
+      "medium_type": "Sculpture",
+      "museum": "rijksmuseum",
+      "published_at": "2026-12-14T06:21:33.357744+00:00",
+      "reserved_at": "2026-12-14T06:21:31.775240+00:00",
+      "score": 80,
+      "status": "published",
+      "title": "The Judgement of Junius Brutus",
+      "tumblr_post_id": "835955503174696960"
+    },
     "rijksmuseum:200116025": {
       "artist_key": "attributed to workshop of artus quellinus",
       "artist_name": "attributed to workshop of Artus Quellinus",
