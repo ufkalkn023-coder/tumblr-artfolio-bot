@@ -5432,6 +5432,20 @@
       "title": "Self-portrait",
       "tumblr_post_id": "835758490310082560"
     },
+    "rijksmuseum:200115906": {
+      "artist_key": "françois dieussart",
+      "artist_name": "François Dieussart",
+      "artwork_id": "200115906",
+      "error": "",
+      "medium_type": "Sculpture",
+      "museum": "rijksmuseum",
+      "published_at": "2026-12-14T19:26:09.311955+00:00",
+      "reserved_at": "2026-12-14T19:26:07.020771+00:00",
+      "score": 85,
+      "status": "published",
+      "title": "Portrait of Pieter Spiering",
+      "tumblr_post_id": "836004865924841472"
+    },
     "rijksmuseum:200115910": {
       "artist_key": "gerard van opstal",
       "artist_name": "Gerard van Opstal",
