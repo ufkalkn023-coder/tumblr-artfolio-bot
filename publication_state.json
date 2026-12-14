@@ -5166,6 +5166,20 @@
       "title": "Portrait of a Goldsmith, Probably Bartholomeus Jansz van Assendelft",
       "tumblr_post_id": "835913091358294016"
     },
+    "rijksmuseum:200108197": {
+      "artist_key": "andries beeckman",
+      "artist_name": "Andries Beeckman",
+      "artwork_id": "200108197",
+      "error": "",
+      "medium_type": "Painting",
+      "museum": "rijksmuseum",
+      "published_at": "2026-12-14T05:26:00.596910+00:00",
+      "reserved_at": "2026-12-14T05:25:57.941160+00:00",
+      "score": 85,
+      "status": "published",
+      "title": "The Castle of Batavia, seen from Kali Besar West",
+      "tumblr_post_id": "835952007996178432"
+    },
     "rijksmuseum:200108247": {
       "artist_key": "ferdinand bol",
       "artist_name": "Ferdinand Bol",
