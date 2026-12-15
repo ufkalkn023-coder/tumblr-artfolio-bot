@@ -5600,6 +5600,20 @@
       "title": "Model for the tomb of Maerten Harpertsz Tromp",
       "tumblr_post_id": "835884996567973888"
     },
+    "rijksmuseum:200116038": {
+      "artist_key": "bartholomeus eggers",
+      "artist_name": "Bartholomeus Eggers",
+      "artwork_id": "200116038",
+      "error": "",
+      "medium_type": "Sculpture",
+      "museum": "rijksmuseum",
+      "published_at": "2026-12-15T01:58:12.693954+00:00",
+      "reserved_at": "2026-12-15T01:58:10.953042+00:00",
+      "score": 80,
+      "status": "published",
+      "title": "Portrait of Johannes Munter",
+      "tumblr_post_id": "836029531952381952"
+    },
     "rijksmuseum:200116066": {
       "artist_key": "jan baptist xavery",
       "artist_name": "Jan Baptist Xavery",
