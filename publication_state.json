@@ -5432,6 +5432,20 @@
       "title": "Michiel Adriaenszoon de Ruyter and his Family",
       "tumblr_post_id": "836011932739911680"
     },
+    "rijksmuseum:200109442": {
+      "artist_key": "cornelis de man",
+      "artist_name": "Cornelis de Man",
+      "artwork_id": "200109442",
+      "error": "",
+      "medium_type": "Painting",
+      "museum": "rijksmuseum",
+      "published_at": "2026-12-15T10:23:04.333080+00:00",
+      "reserved_at": "2026-12-15T10:23:03.570174+00:00",
+      "score": 85,
+      "status": "published",
+      "title": "The Whale-oil Refinery near the Village of Smerenburg",
+      "tumblr_post_id": "836061295081029632"
+    },
     "rijksmuseum:200109449": {
       "artist_key": "willem maris",
       "artist_name": "Willem Maris",
