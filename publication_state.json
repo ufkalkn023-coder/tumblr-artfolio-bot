@@ -5796,6 +5796,20 @@
       "title": "'The Anemic Lady'",
       "tumblr_post_id": "835740758001778688"
     },
+    "rijksmuseum:20029302": {
+      "artist_key": "philips koninck",
+      "artist_name": "Philips Koninck",
+      "artwork_id": "20029302",
+      "error": "",
+      "medium_type": "Painting",
+      "museum": "rijksmuseum",
+      "published_at": "2026-12-15T00:07:12.880526+00:00",
+      "reserved_at": "2026-12-15T00:07:11.415026+00:00",
+      "score": 80,
+      "status": "published",
+      "title": "Distant View with Cottages along a Road",
+      "tumblr_post_id": "836022548682653696"
+    },
     "rijksmuseum:2003672": {
       "artist_key": "pieter pietersz.",
       "artist_name": "Pieter Pietersz.",
