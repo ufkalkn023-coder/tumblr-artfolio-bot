@@ -5964,6 +5964,20 @@
       "title": "'The Anemic Lady'",
       "tumblr_post_id": "835740758001778688"
     },
+    "rijksmuseum:20028279": {
+      "artist_key": "willem maris",
+      "artist_name": "Willem Maris",
+      "artwork_id": "20028279",
+      "error": "",
+      "medium_type": "Painting",
+      "museum": "rijksmuseum",
+      "published_at": "2026-12-15T13:11:50.852868+00:00",
+      "reserved_at": "2026-12-15T13:11:49.411947+00:00",
+      "score": 80,
+      "status": "published",
+      "title": "Eenden",
+      "tumblr_post_id": "836071913534177280"
+    },
     "rijksmuseum:20029302": {
       "artist_key": "philips koninck",
       "artist_name": "Philips Koninck",
