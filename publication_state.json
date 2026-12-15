@@ -5320,6 +5320,20 @@
       "title": "Portrait of a Goldsmith, Probably Bartholomeus Jansz van Assendelft",
       "tumblr_post_id": "835913091358294016"
     },
+    "rijksmuseum:200108122": {
+      "artist_key": "pieter aertsen",
+      "artist_name": "Pieter Aertsen",
+      "artwork_id": "200108122",
+      "error": "",
+      "medium_type": "Painting",
+      "museum": "rijksmuseum",
+      "published_at": "2026-12-15T08:29:43.254906+00:00",
+      "reserved_at": "2026-12-15T08:29:41.827890+00:00",
+      "score": 85,
+      "status": "published",
+      "title": "The Adoration of the Magi",
+      "tumblr_post_id": "836054163681116160"
+    },
     "rijksmuseum:200108197": {
       "artist_key": "andries beeckman",
       "artist_name": "Andries Beeckman",
