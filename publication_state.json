@@ -5936,6 +5936,20 @@
       "title": "Justice",
       "tumblr_post_id": "835800712620474368"
     },
+    "rijksmuseum:200115913": {
+      "artist_key": "artus quellinus",
+      "artist_name": "Artus Quellinus",
+      "artwork_id": "200115913",
+      "error": "",
+      "medium_type": "Sculpture",
+      "museum": "rijksmuseum",
+      "published_at": "2026-12-16T17:16:57.846746+00:00",
+      "reserved_at": "2026-12-16T17:16:56.189548+00:00",
+      "score": 80,
+      "status": "published",
+      "title": "Atlas",
+      "tumblr_post_id": "836177931889999872"
+    },
     "rijksmuseum:200115921": {
       "artist_key": "workshop of artus quellinus",
       "artist_name": "workshop of Artus Quellinus",
