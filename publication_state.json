@@ -5614,6 +5614,20 @@
       "title": "Portrait of Charles V, Holy Roman Emperor",
       "tumblr_post_id": "835814737381146624"
     },
+    "rijksmuseum:200109167": {
+      "artist_key": "hendrick ter brugghen",
+      "artist_name": "Hendrick ter Brugghen",
+      "artwork_id": "200109167",
+      "error": "",
+      "medium_type": "Painting",
+      "museum": "rijksmuseum",
+      "published_at": "2026-12-16T18:13:39.104796+00:00",
+      "reserved_at": "2026-12-16T18:13:36.854314+00:00",
+      "score": 85,
+      "status": "published",
+      "title": "Democritus",
+      "tumblr_post_id": "836181498224902144"
+    },
     "rijksmuseum:200109259": {
       "artist_key": "anthony van dyck",
       "artist_name": "Anthony van Dyck",
