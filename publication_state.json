@@ -6202,6 +6202,20 @@
       "title": "Eenden",
       "tumblr_post_id": "836071913534177280"
     },
+    "rijksmuseum:20029035": {
+      "artist_key": "cornelis springer",
+      "artist_name": "Cornelis Springer",
+      "artwork_id": "20029035",
+      "error": "",
+      "medium_type": "Painting",
+      "museum": "rijksmuseum",
+      "published_at": "2026-12-16T05:07:58.026842+00:00",
+      "reserved_at": "2026-12-16T05:07:56.001185+00:00",
+      "score": 80,
+      "status": "published",
+      "title": "View of The Hague",
+      "tumblr_post_id": "836132066815066112"
+    },
     "rijksmuseum:20029302": {
       "artist_key": "philips koninck",
       "artist_name": "Philips Koninck",
