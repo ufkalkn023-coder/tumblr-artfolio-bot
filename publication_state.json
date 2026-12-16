@@ -6244,6 +6244,20 @@
       "title": "Eenden",
       "tumblr_post_id": "836071913534177280"
     },
+    "rijksmuseum:20028673": {
+      "artist_key": "hannké",
+      "artist_name": "Hannké",
+      "artwork_id": "20028673",
+      "error": "",
+      "medium_type": "Painting",
+      "museum": "rijksmuseum",
+      "published_at": "2026-12-16T10:45:19.728246+00:00",
+      "reserved_at": "2026-12-16T10:45:17.414852+00:00",
+      "score": 80,
+      "status": "published",
+      "title": "Johannes Benedictus van Heutsz (1851-1924). Gouverneur-generaal (1904-09)",
+      "tumblr_post_id": "836153292221480960"
+    },
     "rijksmuseum:20029035": {
       "artist_key": "cornelis springer",
       "artist_name": "Cornelis Springer",
