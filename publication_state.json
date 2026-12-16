@@ -5754,6 +5754,20 @@
       "title": "The Merry Fiddler",
       "tumblr_post_id": "836174368360071168"
     },
+    "rijksmuseum:200109395": {
+      "artist_key": "gerard houckgeest",
+      "artist_name": "Gerard Houckgeest",
+      "artwork_id": "200109395",
+      "error": "",
+      "medium_type": "Painting",
+      "museum": "rijksmuseum",
+      "published_at": "2026-12-16T22:52:30.976564+00:00",
+      "reserved_at": "2026-12-16T22:52:28.442436+00:00",
+      "score": 85,
+      "status": "published",
+      "title": "Interior of the Oude Kerk in Delft",
+      "tumblr_post_id": "836199042651389952"
+    },
     "rijksmuseum:200109408": {
       "artist_key": "juriaen jacobsz.",
       "artist_name": "Juriaen Jacobsz.",
