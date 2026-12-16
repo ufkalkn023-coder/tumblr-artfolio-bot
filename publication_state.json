@@ -5670,6 +5670,20 @@
       "title": "Portrait of Ernest de Beveren, Lord of West-IJsselmonde and De Lindt",
       "tumblr_post_id": "836167374378090497"
     },
+    "rijksmuseum:200109334": {
+      "artist_key": "francisco de goya",
+      "artist_name": "Francisco de Goya",
+      "artwork_id": "200109334",
+      "error": "",
+      "medium_type": "Painting",
+      "museum": "rijksmuseum",
+      "published_at": "2026-12-16T20:05:10.181498+00:00",
+      "reserved_at": "2026-12-16T20:05:07.263497+00:00",
+      "score": 95,
+      "status": "published",
+      "title": "Portrait of Don Ramón Satué",
+      "tumblr_post_id": "836188514036187136"
+    },
     "rijksmuseum:200109344": {
       "artist_key": "frans hals",
       "artist_name": "Frans Hals",
