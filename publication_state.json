@@ -5628,6 +5628,20 @@
       "title": "Mary Stuart and William II",
       "tumblr_post_id": "835797207562207232"
     },
+    "rijksmuseum:200109297": {
+      "artist_key": "aert de gelder",
+      "artist_name": "Aert de Gelder",
+      "artwork_id": "200109297",
+      "error": "",
+      "medium_type": "Painting",
+      "museum": "rijksmuseum",
+      "published_at": "2026-12-16T14:29:09.509084+00:00",
+      "reserved_at": "2026-12-16T14:29:07.202947+00:00",
+      "score": 80,
+      "status": "published",
+      "title": "Portrait of Ernest de Beveren, Lord of West-IJsselmonde and De Lindt",
+      "tumblr_post_id": "836167374378090497"
+    },
     "rijksmuseum:200109344": {
       "artist_key": "frans hals",
       "artist_name": "Frans Hals",
