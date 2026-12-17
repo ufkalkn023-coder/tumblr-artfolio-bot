@@ -5754,6 +5754,20 @@
       "title": "Mary Stuart and William II",
       "tumblr_post_id": "835797207562207232"
     },
+    "rijksmuseum:200109274": {
+      "artist_key": "jan ekels",
+      "artist_name": "Jan Ekels",
+      "artwork_id": "200109274",
+      "error": "",
+      "medium_type": "Painting",
+      "museum": "rijksmuseum",
+      "published_at": "2026-12-17T06:19:34.939379+00:00",
+      "reserved_at": "2026-12-17T06:19:32.957900+00:00",
+      "score": 85,
+      "status": "published",
+      "title": "A Writer Trimming his Pen",
+      "tumblr_post_id": "836227169643593728"
+    },
     "rijksmuseum:200109297": {
       "artist_key": "aert de gelder",
       "artist_name": "Aert de Gelder",
