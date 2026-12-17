@@ -6636,6 +6636,20 @@
       "title": "View of The Hague",
       "tumblr_post_id": "836132066815066112"
     },
+    "rijksmuseum:20029039": {
+      "artist_key": "cornelis troost",
+      "artist_name": "Cornelis Troost",
+      "artwork_id": "20029039",
+      "error": "",
+      "medium_type": "Painting",
+      "museum": "rijksmuseum",
+      "published_at": "2026-12-17T12:49:16.709043+00:00",
+      "reserved_at": "2026-12-17T12:49:14.011446+00:00",
+      "score": 80,
+      "status": "published",
+      "title": "Regents of the Aalmoezeniersweeshuis Orphanage in Amsterdam, 1729",
+      "tumblr_post_id": "836251687439204352"
+    },
     "rijksmuseum:2002916": {
       "artist_key": "circle of aelbert cuyp",
       "artist_name": "circle of Aelbert Cuyp",
