@@ -6286,6 +6286,20 @@
       "title": "Portrait of William III, Prince of Orange and Stadholder",
       "tumblr_post_id": "836156820672430080"
     },
+    "rijksmuseum:20026156": {
+      "artist_key": "rembrandt van rijn",
+      "artist_name": "Rembrandt van Rijn",
+      "artwork_id": "20026156",
+      "error": "",
+      "medium_type": "Painting",
+      "museum": "rijksmuseum",
+      "published_at": "2026-12-17T01:41:05.662959+00:00",
+      "reserved_at": "2026-12-17T01:41:02.888699+00:00",
+      "score": 90,
+      "status": "published",
+      "title": "Portrait of Ephraim Bueno",
+      "tumblr_post_id": "836209648878108672"
+    },
     "rijksmuseum:20026622": {
       "artist_key": "attributed to abraham van beijeren",
       "artist_name": "attributed to Abraham van Beijeren",
