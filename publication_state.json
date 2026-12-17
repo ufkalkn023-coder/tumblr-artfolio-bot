@@ -6244,6 +6244,20 @@
       "title": "Model for the tomb of Maerten Harpertsz Tromp",
       "tumblr_post_id": "835884996567973888"
     },
+    "rijksmuseum:200116036": {
+      "artist_key": "rombout verhulst",
+      "artist_name": "Rombout Verhulst",
+      "artwork_id": "200116036",
+      "error": "",
+      "medium_type": "Sculpture",
+      "museum": "rijksmuseum",
+      "published_at": "2026-12-17T13:45:16.708883+00:00",
+      "reserved_at": "2026-12-17T13:45:14.246254+00:00",
+      "score": 85,
+      "status": "published",
+      "title": "Portrait of Michiel de Ruyter",
+      "tumblr_post_id": "836255210625236992"
+    },
     "rijksmuseum:200116038": {
       "artist_key": "bartholomeus eggers",
       "artist_name": "Bartholomeus Eggers",
