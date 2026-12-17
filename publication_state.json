@@ -6566,6 +6566,20 @@
       "title": "'The Anemic Lady'",
       "tumblr_post_id": "835740758001778688"
     },
+    "rijksmuseum:20028190": {
+      "artist_key": "jan lievens",
+      "artist_name": "Jan Lievens",
+      "artwork_id": "20028190",
+      "error": "",
+      "medium_type": "Painting",
+      "museum": "rijksmuseum",
+      "published_at": "2026-12-17T10:58:09.088536+00:00",
+      "reserved_at": "2026-12-17T10:58:06.855419+00:00",
+      "score": 85,
+      "status": "published",
+      "title": "Samson and Delilah",
+      "tumblr_post_id": "836244695813439488"
+    },
     "rijksmuseum:20028279": {
       "artist_key": "willem maris",
       "artist_name": "Willem Maris",
