@@ -9,6 +9,8 @@ from .base import HTTP_TIMEOUT, MuseumSource
 from .cma import CMASource
 from .harvard import HarvardSource
 from .met import MetSource
+from .mia import MiaSource
+from .nga import NGASource
 from .rijksmuseum import RijksmuseumSource
 from .smk import SMKSource
 
@@ -20,6 +22,8 @@ __all__ = [
     "SMKSource",
     "RijksmuseumSource",
     "HarvardSource",
+    "MiaSource",
+    "NGASource",
     "AIC_PUBLISHING_ENABLED",
     "build_aic_iiif_image_url",
     "HTTP_TIMEOUT",

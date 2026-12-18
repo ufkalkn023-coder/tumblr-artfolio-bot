@@ -34,6 +34,11 @@ SOURCE_UNSUPPORTED_SIGNALS: Dict[str, FrozenSet[str]] = {
     "smk": frozenset({"highlight", "additional_images"}),
     "rijksmuseum": frozenset({"additional_images"}),
     "harvard": frozenset({"highlight", "on_view"}),
+    # Mia'nın "highlights" alanı yalnızca ~30 kamu malı eserde işaretli
+    # (Aralık 2026): eser bazlı bir sinyal değil, küçük bir vitrin listesi.
+    # Bayrak varsa puan yine verilir; tavan hesabında yok sayılır.
+    "mia": frozenset({"highlight", "additional_images"}),
+    "nga": frozenset({"highlight"}),
 }
 
 

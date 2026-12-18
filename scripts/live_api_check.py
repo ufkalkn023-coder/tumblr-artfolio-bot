@@ -20,6 +20,8 @@ def run_live_checks():
         ("SMK (Denmark)", client.fetch_smk_artwork),
         ("Rijksmuseum", client.fetch_rijksmuseum_artwork),
         ("Harvard", client.fetch_harvard_artwork),
+        ("Mia", client.fetch_mia_artwork),
+        ("NGA", client.fetch_nga_artwork),
     ]
 
     failures = []

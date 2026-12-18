@@ -1,12 +1,12 @@
 # 🎨 artfolio.db - Otomatik Tumblr Sanat Kürasyon Botu
 
-GitHub Actions üzerinde sıfır maliyetle çalışan ve **saatte bir** yayın yapan bot (kendi kendini tetikleyen zincir + telafi, bkz. [Koşu Bütçesi](#️-koşu-bütçesi-ve-zamanlama)); The Metropolitan Museum of Art (The Met), Rijksmuseum, Art Institute of Chicago (AIC), Cleveland Museum of Art (CMA), SMK ve Harvard açık koleksiyonlarından **80/100 kalite puanı ve üzerindeki**, eser bazında yayın hakkı doğrulanmış klasik sanat eserlerini derleyip Tumblr'da paylaşır.
+GitHub Actions üzerinde sıfır maliyetle çalışan ve **saatte bir** yayın yapan bot (kendi kendini tetikleyen zincir + telafi, bkz. [Koşu Bütçesi](#️-koşu-bütçesi-ve-zamanlama)); The Metropolitan Museum of Art (The Met), Rijksmuseum, Art Institute of Chicago (AIC), Cleveland Museum of Art (CMA), SMK, Minneapolis Institute of Art (Mia), National Gallery of Art (NGA) ve Harvard açık koleksiyonlarından **80/100 kalite puanı ve üzerindeki**, eser bazında yayın hakkı doğrulanmış klasik sanat eserlerini derleyip Tumblr'da paylaşır.
 
 ---
 
 ## 🌟 Temel Özellikler
 
-- **Müze API Entegrasyonları:** The Met (v1.1 arama), Rijksmuseum (Linked Art), AIC, CMA, SMK ve Harvard adaptörleri. AIC üretimde devre dışıdır; Harvard adayları eser bazlı kamu malı bildirimi bulunmadığı için fail-closed reddedilir.
+- **Müze API Entegrasyonları:** The Met (v1.1 arama), Rijksmuseum (Linked Art), AIC, CMA, SMK, Mia (anahtarsız arama API'si), NGA (açık veri anlık görüntüsü) ve Harvard adaptörleri. AIC üretimde devre dışıdır; Harvard adayları eser bazlı kamu malı bildirimi bulunmadığı için fail-closed reddedilir.
 - **80/100 Kalite Puanlama Sistemi (ArtworkScorer):**
   - Çözünürlük ve görsel netliği (Maks 25 puan)
   - Müze öne çıkarması (Highlight, On-View galeride sergilenme) (Maks 25 puan)
@@ -43,6 +43,8 @@ Bot, yalnızca yayın hakları sağlayıcının **eser bazlı metadata'sı ile d
 | SMK | `public_domain` + `license_text` (eser bazlı) | Obje alanı `public_domain: true` | ✅ Doğrulanmış (alan eksikse fail-closed) |
 | Harvard | — | — | ⛔ **Tamamen fail-closed**: API eser bazlı CC0/kamu malı bildirimi içermiyor (`imagepermissionlevel` yalnızca görüntüleme izni verir); tüm Harvard adayları fetch aşamasında hak reddi olarak elenir |
 | Rijksmuseum | Görselin `DigitalObject` lisans beyanı (Linked Art) | Lisans URI'si Public Domain Mark 1.0 veya CC0 1.0 | ✅ Doğrulanmış (anahtarsız API; eski anahtarlı API 410 döndüğü için anahtar kaldırıldı) |
+| Mia (Minneapolis) | `rights_type` + `restricted` (eser bazlı) | `rights_type == "Public Domain"` ve `restricted` boş/0 | ✅ Doğrulanmış (anahtarsız arama API'si; `"No Copyright - United States"` gibi değerler reddedilir). Tam boy görsellerin bir kısmı 403 ya da 200 ile hata sayfası döndüğü için seçimden önce dosya imzası yoklanır |
+| NGA (Washington) | Açık veri `published_images.csv` → birincil görselin `openaccess` bayrağı | `openaccess == 1` (NGA açık erişim = CC0) | ✅ Doğrulanmış. Canlı eser API'si yok: `data/nga_open_access.json` anlık görüntüsü `python -m scripts.refresh_nga_open_access` ile yenilenir (yalnızca resim ve bağımsız heykel; madalya, plaket, sikke hariç) |
 
 İstatistik notu: fetch ve run özetlerindeki `eligible` sayacı "kalite eşiğini geçen aday" anlamındadır; hak reddi (`rejected_rights`) her zaman ayrı bir sayaçtır ve kalite reddine karışmaz.
 

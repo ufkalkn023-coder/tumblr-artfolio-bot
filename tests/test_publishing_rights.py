@@ -317,7 +317,7 @@ class TestSelectionRightsGate(unittest.TestCase):
         self.client = MuseumAPIClient()
 
     def _configure_single_source(self, source, artwork, eligible=0, rejected_quality=0):
-        for other in ("met", "aic", "cma", "smk", "harvard", "rijksmuseum"):
+        for other in ("met", "aic", "cma", "smk", "harvard", "rijksmuseum", "mia", "nga"):
             if other == source:
                 def fetch(_posted_ids, _target_medium):
                     self.client.last_fetch_stats = {

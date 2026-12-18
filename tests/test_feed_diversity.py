@@ -266,7 +266,7 @@ class TestUnknownArtistLimit(unittest.TestCase):
             "met": make_artwork("met-unknown", museum="met", artist="Unknown", score=85),
             "cma": make_artwork("cma-unknown", museum="cma", artist="Anonymous", score=90),
         }
-        for source in ("met", "cma", "smk", "harvard", "rijksmuseum"):
+        for source in ("met", "cma", "smk", "harvard", "rijksmuseum", "mia", "nga"):
             def fetch(posted_ids, _medium, source=source):
                 artwork = candidates.get(source)
                 if artwork is not None and artwork.id in posted_ids:
@@ -296,7 +296,7 @@ class TestUnknownArtistLimit(unittest.TestCase):
 class TestSelectionIntegration(unittest.TestCase):
     @staticmethod
     def _install_fetchers(client, artworks_by_source, calls):
-        for source in ("met", "cma", "smk", "harvard", "rijksmuseum"):
+        for source in ("met", "cma", "smk", "harvard", "rijksmuseum", "mia", "nga"):
             artwork = artworks_by_source.get(source)
 
             def fetch(_posted_ids, _target_medium, source=source, artwork=artwork):
@@ -379,7 +379,7 @@ class TestSelectionIntegration(unittest.TestCase):
             return artwork
 
         client.fetch_met_artwork = fetch_met
-        for source in ("cma", "smk", "harvard", "rijksmuseum"):
+        for source in ("cma", "smk", "harvard", "rijksmuseum", "mia", "nga"):
             setattr(client, f"fetch_{source}_artwork", lambda _ids, _medium: None)
 
         with patch("artfolio.sources.aic.AIC_PUBLISHING_ENABLED", False), \
@@ -395,7 +395,7 @@ class TestSelectionIntegration(unittest.TestCase):
         history = [published(1, artist="Claude Monet", museum="old-source")]
         client = MuseumAPIClient(recent_published=history)
         client.fetch_met_artwork = lambda _ids, _medium: None
-        for source in ("smk", "harvard", "rijksmuseum"):
+        for source in ("smk", "harvard", "rijksmuseum", "mia", "nga"):
             setattr(client, f"fetch_{source}_artwork", lambda _ids, _medium: None)
 
         def cma_item(artwork_id, artist):
@@ -482,7 +482,7 @@ class TestSelectionIntegration(unittest.TestCase):
             return make_artwork("blocked", museum="met")
 
         met.fetch_artwork = fetch
-        for source in ("cma", "smk", "harvard", "rijksmuseum"):
+        for source in ("cma", "smk", "harvard", "rijksmuseum", "mia", "nga"):
             setattr(client, f"fetch_{source}_artwork", lambda _ids, _medium: None)
 
         with patch("artfolio.sources.aic.AIC_PUBLISHING_ENABLED", False), \
