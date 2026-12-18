@@ -4690,6 +4690,20 @@
       "title": "The Lovers",
       "tumblr_post_id": "834145568777535488"
     },
+    "cma:93014": {
+      "artist_key": "thomas cole",
+      "artist_name": "Thomas Cole",
+      "artwork_id": "93014",
+      "error": "",
+      "medium_type": "Painting",
+      "museum": "cma",
+      "published_at": "2026-12-18T06:30:53.276443+00:00",
+      "reserved_at": "2026-12-18T06:30:51.839851+00:00",
+      "score": 90,
+      "status": "published",
+      "title": "View of Schroon Mountain, Essex County, New York, After a Storm",
+      "tumblr_post_id": "836318478117011456"
+    },
     "cma:94003": {
       "artist_key": "",
       "artist_name": "Unknown Artist",
