@@ -230,6 +230,8 @@ class TestTumblrBot(unittest.TestCase):
         self.museum_client.fetch_cma_artwork = make_fetcher("cma")
         self.museum_client.fetch_smk_artwork = make_fetcher("smk")
         self.museum_client.fetch_rijksmuseum_artwork = make_fetcher("rijksmuseum")
+        self.museum_client.fetch_mia_artwork = make_fetcher("mia")
+        self.museum_client.fetch_nga_artwork = make_fetcher("nga")
         self.museum_client.fetch_harvard_artwork = make_fetcher("harvard", harvard_artwork)
 
         with patch("artfolio.sources.aic.AIC_PUBLISHING_ENABLED", False), \
@@ -240,7 +242,7 @@ class TestTumblrBot(unittest.TestCase):
 
         self.assertEqual(artwork.id, "harvard-1")
         self.assertEqual(repeated_artwork.id, "harvard-1")
-        self.assertEqual(calls, ["met", "cma", "smk", "rijksmuseum", "harvard"] * 2)
+        self.assertEqual(calls, ["met", "cma", "smk", "rijksmuseum", "mia", "nga", "harvard"] * 2)
         self.museum_client.fetch_aic_artwork.assert_not_called()
         self.assertNotIn("aic", self.museum_client.scoring_telemetry.sources)
         self.assertNotIn("aic", self.museum_client.pool_telemetry.sources)
@@ -276,6 +278,8 @@ class TestTumblrBot(unittest.TestCase):
         self.museum_client.fetch_aic_artwork = make_fetcher("aic", aic_artwork)
         self.museum_client.fetch_cma_artwork = Mock()
         self.museum_client.fetch_smk_artwork = Mock()
+        self.museum_client.fetch_mia_artwork = Mock()
+        self.museum_client.fetch_nga_artwork = Mock()
         self.museum_client.fetch_harvard_artwork = Mock()
 
         with patch("artfolio.sources.aic.AIC_PUBLISHING_ENABLED", True), \

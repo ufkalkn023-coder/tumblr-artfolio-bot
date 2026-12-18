@@ -83,7 +83,7 @@ def export_scoring_telemetry(museum_client, publish_success, output_dir=Path("ou
 
 def load_posted_ids() -> Dict[str, List[str]]:
     """Daha önce paylaşılan eserlerin ID'lerini yükler (Her müze için ayrı liste)."""
-    default_structure = {"met": [], "aic": [], "cma": [], "rijksmuseum": [], "smk": [], "harvard": []}
+    default_structure = {"met": [], "aic": [], "cma": [], "rijksmuseum": [], "smk": [], "harvard": [], "mia": [], "nga": []}
     if not config.POSTED_IDS_FILE.exists():
         logger.info(f"{config.POSTED_IDS_FILE} bulunamadı, yeni oluşturuluyor.")
         save_posted_ids(default_structure)
