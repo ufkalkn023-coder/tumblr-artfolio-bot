@@ -109,6 +109,15 @@ def build_records(objects_csv: Path, images_csv: Path, locations_csv: Path) -> l
     return records
 
 
+def snapshot_unchanged(records: list, path: Path = SNAPSHOT_PATH) -> bool:
+    """Kayıtlar mevcut dosyadakiyle aynı mı (generated_at hariç)."""
+    try:
+        with open(path, encoding="utf-8") as fh:
+            return json.load(fh).get("records") == records
+    except (OSError, ValueError, AttributeError):
+        return False
+
+
 def write_snapshot(records: list, path: Path = SNAPSHOT_PATH) -> None:
     payload_head = {
         "source": DATA_BASE,
@@ -138,6 +147,10 @@ def main() -> int:
     if len(records) < MIN_EXPECTED_RECORDS:
         print(f"nga_snapshot_refused reason=too_few_records min={MIN_EXPECTED_RECORDS}", file=sys.stderr)
         return 1
+    if snapshot_unchanged(records):
+        # Aylık workflow her koşuda yalnızca tarih değişen commit üretmesin.
+        print("nga_snapshot_unchanged")
+        return 0
     write_snapshot(records)
     print(f"nga_snapshot_written path={SNAPSHOT_PATH}")
     return 0

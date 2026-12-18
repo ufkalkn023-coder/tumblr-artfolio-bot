@@ -250,6 +250,20 @@ class TestShippedNGASnapshot(unittest.TestCase):
         self.assertEqual(len({r["id"] for r in records}), len(records))
 
 
+class TestNGASnapshotRefresh(unittest.TestCase):
+    def test_unchanged_records_skip_the_write(self):
+        from scripts.refresh_nga_open_access import snapshot_unchanged, write_snapshot
+
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "nga.json"
+            records = [nga_record(id="1"), nga_record(id="2")]
+            self.assertFalse(snapshot_unchanged(records, path))  # dosya yok
+            write_snapshot(records, path)
+            self.assertTrue(snapshot_unchanged(records, path))
+            self.assertFalse(snapshot_unchanged(records[:1], path))
+            self.assertEqual(load_nga_snapshot(path), records)
+
+
 class TestNewSourceFairness(unittest.TestCase):
     def test_missing_signals(self):
         self.assertEqual(unavailable_points("mia"), 25)  # highlight listesi çok dar, ek görsel yok
