@@ -8,6 +8,7 @@ import logging
 from dataclasses import dataclass
 from html import escape
 from typing import List, Optional
+from urllib.parse import urlsplit
 import pytumblr
 from artfolio.domain import Artwork
 import config
@@ -190,6 +191,51 @@ def _specific_medium_tag(medium_type, raw_medium) -> str:
     return ""
 
 
+def safe_source_url(value) -> str:
+    """Return the museum page URL only if it is a plain absolute http(s) link.
+
+    Provider metadata is untrusted: a ``javascript:`` or relative value must
+    never reach the caption's ``href`` or Tumblr's click-through ``link``.
+    """
+    url = _clean_display_text(value)
+    if not url or any(ch.isspace() or ord(ch) < 32 for ch in url):
+        return ""
+    try:
+        parts = urlsplit(url)
+    except ValueError:
+        return ""
+    if parts.scheme.lower() not in ("http", "https") or not parts.netloc:
+        return ""
+    return url
+
+
+_MAX_LICENSE_LABEL_CHARS = 40
+
+
+def format_attribution(museum_name: str, source_url: str, license_name: str) -> str:
+    """Build the caption's credit line (HTML) for the museum that holds the work.
+
+    Arguments arrive cleaned: ``museum_name`` and ``license_name`` are plain,
+    already-stripped text (may be empty); ``source_url`` is either "" or a
+    vetted http(s) URL from ``safe_source_url``. Every value placed into HTML
+    must go through ``escape(..., quote=True)``.
+
+    Return "" when there is nothing worth crediting (no museum name and no URL),
+    so an otherwise empty caption stays empty.
+    """
+    if not museum_name and not source_url:
+        return ""
+    label = escape(museum_name or "the museum", quote=True)
+    if source_url:
+        label = f'<a href="{escape(source_url, quote=True)}">{label}</a>'
+    line = f"Courtesy of {label}"
+    # Short provider labels ("CC0", "Public Domain") only; long free-text
+    # licence statements (some SMK records) would swamp the caption.
+    if license_name and len(license_name) <= _MAX_LICENSE_LABEL_CHARS:
+        line += f" · {escape(license_name, quote=True)}"
+    return f"<p>{line}</p>"
+
+
 def generate_public_tags(artwork: Artwork) -> List[str]:
     """Build a deterministic, metadata-backed public tag list."""
     candidates = [
@@ -278,6 +324,14 @@ class TumblrPoster:
         if medium_info:
             caption_lines.append(f"<p><b>Type:</b> {escape_value(medium_info)}</p>")
 
+        attribution = format_attribution(
+            _clean_display_text(getattr(artwork, "museum_name", "")),
+            safe_source_url(getattr(artwork, "original_source_url", "")),
+            _clean_display_text(getattr(artwork, "license_name", "")),
+        )
+        if attribution:
+            caption_lines.append(attribution)
+
         # Cross-Tag Navigation
         clean_artist_tag = artist_internal_tag(artwork.artist)
         if clean_artist_tag:
@@ -338,8 +392,9 @@ class TumblrPoster:
                 "caption": caption,
                 "tags": tags
             }
-            if getattr(artwork, 'original_source_url', ''):
-                kwargs["link"] = artwork.original_source_url
+            source_url = safe_source_url(getattr(artwork, 'original_source_url', ''))
+            if source_url:
+                kwargs["link"] = source_url
 
             if image_paths and len(image_paths) > 0:
                 response = self.client.create_photo(self.blog_name, data=image_paths, **kwargs)

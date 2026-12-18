@@ -29,6 +29,8 @@ from artfolio.sources import (
     CMASource,
     HarvardSource,
     MetSource,
+    MiaSource,
+    NGASource,
     RijksmuseumSource,
     SMKSource,
 )
@@ -69,6 +71,8 @@ class MuseumAPIClient:
             "smk": SMKSource(self.session, self.scoring_telemetry, self.pool_telemetry, self.pool_coverage),
             "harvard": HarvardSource(self.session, self.scoring_telemetry, self.pool_telemetry, self.pool_coverage),
             "rijksmuseum": RijksmuseumSource(self.session, self.scoring_telemetry, self.pool_telemetry, self.pool_coverage),
+            "mia": MiaSource(self.session, self.scoring_telemetry, self.pool_telemetry, self.pool_coverage),
+            "nga": NGASource(self.session, self.scoring_telemetry, self.pool_telemetry, self.pool_coverage),
         }
         # Kaynak sağlığı: işlem/koşu başına taze state (kalıcılık yok, run'lar arası taşınmaz).
         self.health = SourceHealthManager()
@@ -122,6 +126,12 @@ class MuseumAPIClient:
 
     def fetch_rijksmuseum_artwork(self, posted_ids: Set[str], target_medium: str = None) -> Optional[Artwork]:
         return self._fetch_via("rijksmuseum", posted_ids, target_medium)
+
+    def fetch_mia_artwork(self, posted_ids: Set[str], target_medium: str = None) -> Optional[Artwork]:
+        return self._fetch_via("mia", posted_ids, target_medium)
+
+    def fetch_nga_artwork(self, posted_ids: Set[str], target_medium: str = None) -> Optional[Artwork]:
+        return self._fetch_via("nga", posted_ids, target_medium)
 
     # --- Shadow pool telemetrisi delegasyonu (test uyumluluğu) -------------
     def _record_aic_pool(self, artworks, posted_ids: Set[str], iiif_url: str = None):
@@ -184,6 +194,8 @@ class MuseumAPIClient:
             ("cma", self.fetch_cma_artwork),
             ("smk", self.fetch_smk_artwork),
             ("rijksmuseum", self.fetch_rijksmuseum_artwork),
+            ("mia", self.fetch_mia_artwork),
+            ("nga", self.fetch_nga_artwork),
             ("harvard", self.fetch_harvard_artwork),
         ])
 

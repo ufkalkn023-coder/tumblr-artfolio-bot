@@ -1,0 +1,81 @@
+name: NGA Snapshot Refresh
+
+# data/nga_open_access.json, NGA'nın GitHub'daki açık veri CSV'lerinden
+# (~175 MB) süzülür; bot her koşuda bunları indirmez. Bu iş ayda bir dosyayı
+# yeniler ve yalnızca kayıtlar değiştiyse main'e commit'ler.
+on:
+  schedule:
+    - cron: '41 3 2 * *' # her ayın 2'si 03:41 UTC
+  workflow_dispatch:
+
+# Saatlik yayın zinciriyle (tumblr-publish) AYNI grup kullanılmaz: o grupta
+# yeni bekleyen koşu eskisini iptal eder ve zincir kopabilir.
+concurrency:
+  group: nga-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write # data/nga_open_access.json commit & push
+
+    steps:
+      - name: Depoyu Klonla
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Python 3.11 Kurulumu
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: requirements.lock
+
+      - name: Bağımlılıkları Yükle
+        run: python -m pip install -r requirements.lock
+
+      # Betik 3.000'den az kayıtta (kısmi/bozuk indirme) dosyaya dokunmadan
+      # hata ile çıkar; kayıtlar aynıysa da dosyayı yazmaz.
+      - name: Anlık Görüntüyü Yenile
+        run: python -m scripts.refresh_nga_open_access
+
+      # Yeni dosya, repodaki süzgeç ve hak varsayımlarını (yalnızca openaccess,
+      # yalnızca NGA IIIF, madalya/plaket yok) korumalı; aksi halde commit yok.
+      - name: Anlık Görüntüyü Doğrula
+        run: python -m unittest tests.test_new_sources -v
+
+      - name: Commit & Push
+        run: |
+          snapshot=data/nga_open_access.json
+          if [ -z "$(git status --porcelain -- "$snapshot")" ]; then
+            echo "nga_snapshot değişmedi; commit yok."
+            exit 0
+          fi
+
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git add "$snapshot"
+          git commit -m "Auto: Refresh NGA open-access snapshot [skip ci]"
+
+          # Saatlik bot main'e state commit'leri atar; farklı dosya olduğu için
+          # rebase çakışmaz, yalnızca yarış nedeniyle push tekrar denenir.
+          max_attempts=3
+          for attempt in $(seq 1 "$max_attempts"); do
+            if git pull --rebase origin main && git push origin HEAD:main; then
+              echo "nga_snapshot main'e gönderildi."
+              exit 0
+            fi
+            if [ -d "$(git rev-parse --git-path rebase-merge 2>/dev/null)" ] || \
+               [ -d "$(git rev-parse --git-path rebase-apply 2>/dev/null)" ]; then
+              git rebase --abort || true
+            fi
+            if [ "$attempt" -lt "$max_attempts" ]; then
+              sleep $((attempt * 2))
+            fi
+          done
+
+          echo "nga_snapshot $max_attempts denemede gönderilemedi."
+          exit 1

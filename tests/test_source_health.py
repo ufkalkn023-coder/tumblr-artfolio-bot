@@ -45,7 +45,11 @@ class FakeResponse:
 
 
 def build_client():
-    return MuseumAPIClient()
+    client = MuseumAPIClient()
+    # NGA ağ kullanmaz, repodaki anlık görüntüden okur; oturum mock'ları onu
+    # durduramayacağı için bu dosyadaki senaryolarda boş tutulur.
+    client._sources["nga"]._records = []
+    return client
 
 
 def session_returning(response, method="get"):

@@ -34,6 +34,11 @@ SOURCE_UNSUPPORTED_SIGNALS: Dict[str, FrozenSet[str]] = {
     "smk": frozenset({"highlight", "additional_images"}),
     "rijksmuseum": frozenset({"additional_images"}),
     "harvard": frozenset({"highlight", "on_view"}),
+    # Mia'nın "highlights" alanı yalnızca ~30 kamu malı eserde işaretli
+    # (Aralık 2026): eser bazlı bir sinyal değil, küçük bir vitrin listesi.
+    # Bayrak varsa puan yine verilir; tavan hesabında yok sayılır.
+    "mia": frozenset({"highlight", "additional_images"}),
+    "nga": frozenset({"highlight"}),
 }
 
 
@@ -54,5 +59,10 @@ def fair_score(raw_score: int, source_id: str) -> int:
     missing = unavailable_points(source_id)
     if missing == 0:
         return raw_score
-    # TODO(ufuk): ayarlama formülü.
-    return raw_score
+    # Orantılı ölçek: kaynağın kendi tavanına göre yüzde kaç aldığını
+    # 100'lük ölçeğe taşır. Böylece eksik bayrak bir kaynağı cezalandırmaz,
+    # ama ham puandaki sıralama (monotonluk) korunur.
+    ceiling = MAX_SCORE - missing
+    if ceiling <= 0:
+        return raw_score
+    return max(0, min(MAX_SCORE, round(raw_score * MAX_SCORE / ceiling)))

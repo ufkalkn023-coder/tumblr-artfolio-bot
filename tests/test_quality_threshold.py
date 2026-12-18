@@ -111,7 +111,7 @@ class TestQualityThresholdPolicy(unittest.TestCase):
             return artwork
 
         client.fetch_met_artwork = fetch
-        for source in ("aic", "cma", "smk", "harvard", "rijksmuseum"):
+        for source in ("aic", "cma", "smk", "harvard", "rijksmuseum", "mia", "nga"):
             setattr(client, f"fetch_{source}_artwork",
                     lambda _posted_ids, _target_medium: None)
         return client

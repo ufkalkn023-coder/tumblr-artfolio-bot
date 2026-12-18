@@ -410,3 +410,12 @@ class TestNetworkIntegrationRegression(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestMuseumSourceTimeout(unittest.TestCase):
+    def test_dead_host_fails_fast_but_slow_reads_are_allowed(self):
+        from artfolio.sources.base import HTTP_TIMEOUT
+
+        connect, read = HTTP_TIMEOUT
+        self.assertLessEqual(connect, 5)
+        self.assertGreaterEqual(read, 20)
