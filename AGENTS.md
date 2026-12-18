@@ -16,7 +16,7 @@ Rules for AI coding agents in this repository. The bot posts one public-domain o
 - `artfolio/curation/museum_client.py` (`MuseumAPIClient`) only orchestrates: source rotation, selection, stats. `diversity.py` and `source_health.py` sit beside it.
 - `artfolio/scoring/`: `scorer.py` (`ArtworkScorer`), `source_fairness.py` (`fair_score`), `telemetry.py` (observation only, never feeds selection).
 - `publication_state.py` (journal), `tumblr_poster.py` (caption, tags, final rights gate, `create_photo`), `http_requests.py` (shared bounded retry), `image_processor.py`, `run_budget.py` (posts due this run).
-- `scripts/`: `source_health_alert.py` (CI only), `live_api_check.py` (manual live museum check), `refresh_rijksmuseum_top1000.py` (rebuilds `data/rijksmuseum_top1000.json`, a candidate pre-filter only).
+- `scripts/`: `source_health_alert.py` (CI only; with `source_outages.py` it also counts transient failures across runs in `source_outages.json`), `live_api_check.py` (manual live museum check), `refresh_rijksmuseum_top1000.py` (rebuilds `data/rijksmuseum_top1000.json`, a candidate pre-filter only).
 
 ## Checks
 
@@ -28,14 +28,14 @@ ruff check .                    # rule set in pyproject.toml
 python3 -m compileall -q .
 ```
 
-CI runs the same three on Python 3.11 with ruff from `requirements-dev.lock` (<0.15); they also pass locally on Python 3.13 with ruff 0.17. `pytest` collects the same suite, but `unittest` is what CI runs. Tests must leave `posted_ids.json` and `publication_state.json` untouched (CI fails otherwise), so new tests write state to temp paths. Mock credentials come from `tests/_mock_tumblr_credentials.py`; do not add credential-shaped literals.
+CI runs the same three on Python 3.11 with ruff from `requirements-dev.lock` (<0.15); they also pass locally on Python 3.13 with ruff 0.17. `pytest` collects the same suite, but `unittest` is what CI runs. Tests must leave `posted_ids.json`, `publication_state.json` and `source_outages.json` untouched (CI fails otherwise), so new tests write state to temp paths. Mock credentials come from `tests/_mock_tumblr_credentials.py`; do not add credential-shaped literals.
 
 There is no dry-run mode. `python main.py` with real credentials posts to the live blog and rewrites the state files, so do not run it locally.
 
 ## GitHub Actions
 
 - `ci.yml` (push and PR to `main`, manual): compileall, ruff, unittest, then fails if the state files changed. It has `contents: read` and no Tumblr secrets.
-- `tumblr.yml` (production): job `curate-and-post` rebases onto the latest `main` first (a re-run against a stale SHA would miss earlier reservations and double-post), runs `run_budget.py`, calls `main.py` that many times (0 to `MAX_POSTS_PER_RUN`, stopping at the first failure), uploads scoring telemetry, lets `source_health_alert.py` open or close a `source-health` issue, then commits only the two state files as `Auto: Update publication state [skip ci]` with three pull-rebase-push attempts.
+- `tumblr.yml` (production): job `curate-and-post` rebases onto the latest `main` first (a re-run against a stale SHA would miss earlier reservations and double-post), runs `run_budget.py`, calls `main.py` that many times (0 to `MAX_POSTS_PER_RUN`, stopping at the first failure), uploads scoring telemetry, lets `source_health_alert.py` open or close a `source-health` issue, then commits only the state files (`posted_ids.json`, `publication_state.json`, `source_outages.json`) as `Auto: Update publication state [skip ci]` with three pull-rebase-push attempts.
 - The hourly rhythm is a self-dispatch chain, because GitHub's cron here runs hours late: job `schedule-next` waits in the `hourly-delay` environment (55 min wait timer) and dispatches the workflow again. Cron `17 * * * *` only restarts a broken chain. Concurrency group `tumblr-publish` with `cancel-in-progress: false` keeps one running and one pending run; keep it that way, since cancelling mid-publish can leave an ambiguous post. To stop the bot, disable the workflow in the Actions tab.
 
 ## State files

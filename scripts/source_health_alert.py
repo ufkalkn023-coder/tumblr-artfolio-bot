@@ -7,10 +7,13 @@ Girdi: main.py'nin her çağrıda yazdığı output/source_health/health-*.json
 dosyaları (bir workflow işinde birden fazla olabilir).
 
 Kural:
-- Herhangi bir çağrıda `permanent=true` olan kaynak → açık issue yoksa açılır.
+- Herhangi bir çağrıda `permanent=true` olan kaynak → "Kaynak arızası" issue'su açılır.
+- Geçici arızalar koşular arası sayılır (scripts/source_outages.py,
+  source_outages.json); OUTAGE_ALERT_RUNS başarısız koşudan sonra
+  "Kaynak erişilemiyor" issue'su açılır.
 - Bu işte en az bir başarılı etkileşimi olan ve hiç kalıcı arıza görmeyen kaynak
-  → açık issue varsa yorumla kapatılır.
-- Diğer durumlar (geçici timeout, hiç denenmemiş kaynak) issue'ya dokunmaz.
+  → iki türden açık issue'su da yorumla kapatılır.
+- Hiç denenmemiş kaynak hiçbir şeye dokunmaz.
 
 Bu adım yayını asla etkilemez: workflow'da continue-on-error ile çalışır.
 Kullanım: python scripts/source_health_alert.py [health_dir]   (GH_TOKEN gerekir)
@@ -19,11 +22,18 @@ Kullanım: python scripts/source_health_alert.py [health_dir]   (GH_TOKEN gereki
 import json
 import subprocess
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Dict, Iterable, Set, Tuple
 
+try:  # python scripts/source_health_alert.py (workflow) ve python -m scripts.… (testler)
+    from scripts import source_outages
+except ImportError:  # pragma: no cover - doğrudan betik olarak çalıştırıldığında
+    import source_outages
+
 LABEL = "source-health"
 TITLE_PREFIX = "Kaynak arızası: "
+OUTAGE_TITLE_PREFIX = "Kaynak erişilemiyor: "
 
 
 def plan_alerts(snapshots: Iterable[dict]) -> Tuple[Dict[str, str], Set[str]]:
@@ -54,29 +64,50 @@ def _gh(*args: str) -> str:
 
 
 def open_issue_numbers() -> Dict[str, int]:
-    """Açık source-health issue'ları: {kaynak: numara}."""
+    """Açık source-health issue'ları: {başlık: numara}."""
     issues = json.loads(_gh(
         "issue", "list", "--label", LABEL, "--state", "open", "--json", "number,title", "--limit", "100",
     ))
-    return {
-        issue["title"][len(TITLE_PREFIX):]: issue["number"]
-        for issue in issues if issue["title"].startswith(TITLE_PREFIX)
-    }
+    return {issue["title"]: issue["number"] for issue in issues}
 
 
-def main(health_dir: Path) -> int:
-    to_open, to_close = plan_alerts(load_snapshots(health_dir))
-    if not to_open and not to_close:
+def outage_issue_body(source: str, record: dict) -> str:
+    return (
+        f"`{source}` kaynağı art arda **{record.get('failed_runs')} koşuda** yanıt vermedi "
+        f"(son neden: `{record.get('last_reason')}`).\n\n"
+        f"- İlk başarısız koşu: {record.get('since')}\n"
+        f"- Son başarısız koşu: {record.get('last_failure_at')}\n\n"
+        "Arızalar geçici türde (timeout/bağlantı) olduğu için her koşu kaynağı yeniden "
+        "dener ve süre harcar; diğer müzelerden yayın devam eder. Uç nokta taşındıysa "
+        "adaptörün güncellenmesi, sunucu kapalıysa beklemek gerekir.\n\n"
+        "Kaynak tekrar başarılı yanıt verdiğinde bu issue otomatik kapanır."
+    )
+
+
+def main(health_dir: Path, state_path: Path = source_outages.DEFAULT_PATH) -> int:
+    snapshots = load_snapshots(health_dir)
+    to_open, to_close = plan_alerts(snapshots)
+
+    # Sayaç gh çağrılarından ÖNCE yazılır: GitHub API hatası kesinti geçmişini silmesin.
+    outage_state, outage_alerts, _ = source_outages.track_outages(
+        source_outages.load_state(state_path), snapshots, datetime.now(timezone.utc),
+    )
+    source_outages.save_state(outage_state, state_path)
+    for source, record in sorted(outage_state["sources"].items()):
+        print(f"source_outage_tracked source={source} failed_runs={record['failed_runs']}")
+
+    if not to_open and not to_close and not outage_alerts:
         print("source_health_alert nothing_to_do")
         return 0
 
     _gh("label", "create", LABEL, "--color", "d93f0b",
-        "--description", "Otomatik: müze kaynağı kalıcı arıza", "--force")
+        "--description", "Otomatik: müze kaynağı arızası veya kesintisi", "--force")
     existing = open_issue_numbers()
 
     for source, reason in sorted(to_open.items()):
-        if source in existing:
-            print(f"source_health_alert already_open source={source} issue={existing[source]}")
+        title = f"{TITLE_PREFIX}{source}"
+        if title in existing:
+            print(f"source_health_alert already_open source={source} issue={existing[title]}")
             continue
         body = (
             f"`{source}` kaynağı bu koşuda **kalıcı** bir arıza verdi (`{reason}`) ve koşu "
@@ -88,12 +119,22 @@ def main(health_dir: Path) -> int:
         _gh("issue", "create", "--title", f"{TITLE_PREFIX}{source}", "--label", LABEL, "--body", body)
         print(f"source_health_alert opened source={source} reason={reason}")
 
-    for source in sorted(to_close):
-        if source not in existing:
+    for source, record in sorted(outage_alerts.items()):
+        title = f"{OUTAGE_TITLE_PREFIX}{source}"
+        if title in existing:
             continue
-        _gh("issue", "close", str(existing[source]),
-            "--comment", f"`{source}` bu koşuda başarılı yanıt verdi; otomatik kapatıldı.")
-        print(f"source_health_alert closed source={source} issue={existing[source]}")
+        _gh("issue", "create", "--title", title, "--label", LABEL,
+            "--body", outage_issue_body(source, record))
+        print(f"source_health_alert outage_opened source={source} failed_runs={record['failed_runs']}")
+
+    for source in sorted(to_close):
+        for prefix in (TITLE_PREFIX, OUTAGE_TITLE_PREFIX):
+            number = existing.get(f"{prefix}{source}")
+            if number is None:
+                continue
+            _gh("issue", "close", str(number),
+                "--comment", f"`{source}` bu koşuda başarılı yanıt verdi; otomatik kapatıldı.")
+            print(f"source_health_alert closed source={source} issue={number}")
     return 0
 
 

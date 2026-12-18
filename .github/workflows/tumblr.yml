@@ -81,7 +81,10 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
-      - name: Kaynak Sağlığı Uyarısı (kalıcı arıza → GitHub Issue)
+      # Kalıcı arıza (410/401) hemen, süregelen geçici kesinti 6 başarısız koşudan
+      # sonra issue açar. Kesinti sayacı source_outages.json'da tutulur ve aşağıdaki
+      # state commit'iyle main'e yazılır.
+      - name: Kaynak Sağlığı Uyarısı (kalıcı arıza / süregelen kesinti → GitHub Issue)
         if: always()
         continue-on-error: true
         env:
@@ -94,7 +97,7 @@ jobs:
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
 
-          state_files="posted_ids.json publication_state.json"
+          state_files="posted_ids.json publication_state.json source_outages.json"
 
           if [ -n "$(git status --porcelain -- $state_files)" ]; then
             # Yalnızca state dosyaları stage'lenir; .env / telemetry / .mimosa / geçici
@@ -126,7 +129,7 @@ jobs:
             echo "publication state $max_attempts denemede repoya gönderilemedi."
             exit 1
           else
-            echo "State dosyalarında (posted_ids.json, publication_state.json) değişiklik yok."
+            echo "State dosyalarında ($state_files) değişiklik yok."
           fi
 
   # Zincirin sonraki halkası. Ortam (hourly-delay) 55 dk wait timer içerir:
