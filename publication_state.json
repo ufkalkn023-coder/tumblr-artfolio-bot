@@ -6692,6 +6692,20 @@
       "title": "The Adoration of the Kings",
       "tumblr_post_id": "835980250341130240"
     },
+    "rijksmuseum:20015944": {
+      "artist_key": "thomas de keyser",
+      "artist_name": "Thomas de Keyser",
+      "artwork_id": "20015944",
+      "error": "",
+      "medium_type": "Painting",
+      "museum": "rijksmuseum",
+      "published_at": "2026-12-18T13:56:37.022466+00:00",
+      "reserved_at": "2026-12-18T13:56:35.996760+00:00",
+      "score": 80,
+      "status": "published",
+      "title": "Officers and Other Civic Guardsmen of the IIIrd District of Amsterdam, under the Command of Captain Allaert Cloeck and Lieutenant Lucas Jacobsz Rotgans",
+      "tumblr_post_id": "836346521065816064"
+    },
     "rijksmuseum:20015947": {
       "artist_key": "nicolaes maes",
       "artist_name": "Nicolaes Maes",
