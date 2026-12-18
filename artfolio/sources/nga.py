@@ -11,6 +11,7 @@ Hak kapısı: sağlayıcının eser görseli için verdiği ``openaccess`` bayra
 
 import json
 import random
+import re
 from pathlib import Path
 from typing import List, Optional, Set
 
@@ -31,6 +32,10 @@ NGA_LICENSE_URL = "https://creativecommons.org/publicdomain/zero/1.0/"
 NGA_IMAGE_SIZE = "!3000,3000"
 
 TARGET_CLASSIFICATIONS = {"Painting": "painting", "Sculpture": "sculpture"}
+
+# İki yüzlü eserlerde başlığın sonundaki katalog notu: "[reverse]",
+# "[obverse, Indian facing left]". Pano notları ("[left panel]") korunur.
+_SIDE_NOTE = re.compile(r"\s*\[(?:obverse|reverse)\b[^\]]*\]\s*$", re.IGNORECASE)
 
 
 def load_nga_snapshot(path: Path = NGA_SNAPSHOT) -> List[dict]:
@@ -195,7 +200,7 @@ class NGASource(MuseumSource):
         # NGA malzeme alanı "bronze//Light brown patina" biçiminde not taşıyabilir.
         raw_medium = medium.split("//", 1)[0].strip()
         return {
-            "title": (record.get("title") or "").strip() or "Untitled",
+            "title": _SIDE_NOTE.sub("", record.get("title") or "").strip() or "Untitled",
             "artist": (record.get("artist") or "").strip() or "Unknown Artist",
             "date": (record.get("date") or "").strip() or "Unknown Date",
             "raw_medium": raw_medium,

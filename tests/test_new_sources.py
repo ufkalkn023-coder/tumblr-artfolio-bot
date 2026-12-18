@@ -229,6 +229,19 @@ class TestNGASource(unittest.TestCase):
         artwork = nga.fetch_artwork(set(), "Sculpture")
         self.assertEqual(artwork.raw_medium, "bronze")
 
+    def test_side_notes_are_dropped_from_titles(self):
+        cases = {
+            "Lot and His Daughters [reverse]": "Lot and His Daughters",
+            "Ginevra de' Benci [obverse]": "Ginevra de' Benci",
+            "Indian Tobacco Shop Sign [reverse, Indian facing right]": "Indian Tobacco Shop Sign",
+            "[reverse]": "Untitled",
+            # Pano notu eserin hangi parçası olduğunu söyler; korunur.
+            "The Fall of Man [middle panel]": "The Fall of Man [middle panel]",
+        }
+        for raw, expected in cases.items():
+            with self.subTest(raw=raw):
+                self.assertEqual(NGASource._display_fields(nga_record(title=raw))["title"], expected)
+
     def test_missing_snapshot_disables_source_without_failure(self):
         nga = NGASource(Mock(), self.client.scoring_telemetry, self.client.pool_telemetry,
                         self.client.pool_coverage, snapshot_path=Path(self.tmp.name) / "missing.json")
