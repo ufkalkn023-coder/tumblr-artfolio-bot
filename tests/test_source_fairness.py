@@ -40,6 +40,20 @@ class TestSourceFairness(unittest.TestCase):
             self.assertLess(fair_score(20, source), config.MINIMUM_QUALITY_SCORE)
             self.assertLess(fair_score(0, source), config.MINIMUM_QUALITY_SCORE)
 
+    def test_source_ceiling_maps_to_full_score(self):
+        for source in SOURCE_UNSUPPORTED_SIGNALS:
+            ceiling = MAX_SCORE - unavailable_points(source)
+            self.assertEqual(fair_score(ceiling, source), MAX_SCORE, source)
+
+    def test_strong_smk_work_can_reach_threshold(self):
+        # SMK: bilinen sanatçı (+15), yağlı boya (+20), görsel (+20), tam
+        # metadata (+5) = 60; sergide ise +5 = 65. Tavan 75 iken eşik (80)
+        # ulaşılamazdı.
+        self.assertGreaterEqual(fair_score(65, "smk"), config.MINIMUM_QUALITY_SCORE)
+        self.assertGreaterEqual(fair_score(60, "smk"), config.MINIMUM_QUALITY_SCORE)
+        # Anonim yağlı boya (20 + 20 + 5 = 45) eşiğin altında kalır.
+        self.assertLess(fair_score(45, "smk"), config.MINIMUM_QUALITY_SCORE)
+
 
 if __name__ == "__main__":
     unittest.main()

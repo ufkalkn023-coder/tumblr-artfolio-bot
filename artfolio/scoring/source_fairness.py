@@ -54,5 +54,10 @@ def fair_score(raw_score: int, source_id: str) -> int:
     missing = unavailable_points(source_id)
     if missing == 0:
         return raw_score
-    # TODO(ufuk): ayarlama formülü.
-    return raw_score
+    # Orantılı ölçek: kaynağın kendi tavanına göre yüzde kaç aldığını
+    # 100'lük ölçeğe taşır. Böylece eksik bayrak bir kaynağı cezalandırmaz,
+    # ama ham puandaki sıralama (monotonluk) korunur.
+    ceiling = MAX_SCORE - missing
+    if ceiling <= 0:
+        return raw_score
+    return max(0, min(MAX_SCORE, round(raw_score * MAX_SCORE / ceiling)))
