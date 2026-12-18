@@ -13,7 +13,7 @@ from http_requests import IMAGE_REQUEST_HEADERS, MAX_TRANSIENT_HTTP_ATTEMPTS
 class FakeImageResponse:
     def __init__(self, content, content_type="image/jpeg", status_code=200, content_length=None):
         self.status_code = status_code
-        self.headers = {"Content-Type": content_type}
+        self.headers = {} if content_type is None else {"Content-Type": content_type}
         if content_length is not None:
             self.headers["Content-Length"] = str(content_length)
         self.content = content
@@ -147,6 +147,17 @@ class TestImageDownloadSafety(unittest.TestCase):
         path = self.download_with_response(response)
 
         self.assert_downloaded_image_is_removed(path)
+
+    def test_missing_content_type_is_decided_by_image_content(self):
+        path = self.download_with_response(FakeImageResponse(image_bytes("JPEG"), content_type=None))
+        self.assert_downloaded_image_is_removed(path)
+
+        html = FakeImageResponse(b"<br /><b>Warning</b>: mkdir() Permission denied", content_type=None)
+        self.assertIsNone(self.download_with_response(html))
+
+    def test_declared_type_does_not_launder_an_unsupported_format(self):
+        response = FakeImageResponse(image_bytes("GIF"), content_type="image/jpeg")
+        self.assertIsNone(self.download_with_response(response))
 
     def test_html_response_is_rejected(self):
         response = FakeImageResponse(b"<html>not an image</html>", content_type="text/html")

@@ -19,6 +19,8 @@ MAX_IMAGE_DOWNLOAD_BYTES = 25 * 1024 * 1024
 MAX_IMAGE_PIXELS = 100_000_000
 MAX_IMAGE_DIMENSION = 20_000
 SUPPORTED_IMAGE_MIME_TYPES = frozenset({"image/jpeg", "image/png", "image/webp"})
+# Pillow'un dosya içeriğinden tanıdığı biçim; Content-Type yalnızca beyandır.
+SUPPORTED_IMAGE_FORMATS = frozenset({"JPEG", "PNG", "WEBP"})
 DOWNLOAD_CHUNK_SIZE = 64 * 1024
 AIC_IIIF_LARGE_SIZE_SUFFIX = "/full/1686,/0/default.jpg"
 AIC_IIIF_STANDARD_SIZE_SUFFIX = "/full/843,/0/default.jpg"
@@ -74,8 +76,11 @@ def download_image(url: str, *, aic_iiif: bool = False) -> str:
         content_type = response.headers.get("Content-Type", "").split(";", 1)[0].strip().lower()
         if response.status_code != 200:
             raise ValueError(f"HTTP status {response.status_code}")
-        if content_type not in SUPPORTED_IMAGE_MIME_TYPES:
-            raise ValueError(f"desteklenmeyen Content-Type: {content_type or 'belirtilmemiş'}")
+        # Beyan edilmiş ama desteklenmeyen tür reddedilir. Hiç beyan yoksa (bazı
+        # S3/CloudFront kökenleri, ör. Mia, geçerli JPEG'i türsüz sunar) karar
+        # aşağıda Pillow'un içerikten tanıdığı biçime bırakılır.
+        if content_type and content_type not in SUPPORTED_IMAGE_MIME_TYPES:
+            raise ValueError(f"desteklenmeyen Content-Type: {content_type}")
 
         content_length = response.headers.get("Content-Length")
         if content_length and int(content_length) > MAX_IMAGE_DOWNLOAD_BYTES:
@@ -95,6 +100,8 @@ def download_image(url: str, *, aic_iiif: bool = False) -> str:
         with warnings.catch_warnings():
             warnings.simplefilter("error", Image.DecompressionBombWarning)
             with Image.open(path) as image:
+                if image.format not in SUPPORTED_IMAGE_FORMATS:
+                    raise ValueError(f"desteklenmeyen görsel biçimi: {image.format}")
                 width, height = image.size
                 if (
                     width <= 0
@@ -114,7 +121,7 @@ def download_image(url: str, *, aic_iiif: bool = False) -> str:
         logger.info(
             "image_download_success url=%s mime=%s bytes=%d dimensions=%dx%d",
             safe_url_for_logging(downloaded_url),
-            content_type,
+            content_type or "unset",
             os.path.getsize(path),
             width,
             height,
