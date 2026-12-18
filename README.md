@@ -175,6 +175,7 @@ Her müze kaynağının kendi **işlem-başı (per-run)** sağlık durumu vardı
 - **OPEN kaynak atlanır:** Seçim sırasında `source_circuit_skipped` log'u ile geçilir ve `circuit_skips` istatistiği artar; kalite/hak reddi sayılmaz.
 - **AIC devre dışı durumu değişmedi:** Yayın bayrağı kapalıyken AIC hiç denenmez, sağlık state'i oluşmaz. Harvard'ın hak fail-closed davranışı operasyonel arıza değildir; eksik API anahtarı da arıza sayılmaz.
 - **Uyarı (GitHub Issue):** Her `main.py` çağrısı `output/source_health/health-*.json` yazar. Üretim workflow'unun son adımı (`scripts/source_health_alert.py`) kalıcı arıza gören kaynak için `source-health` etiketli tek bir issue açar (`Kaynak arızası: <kaynak>`) ve kaynak tekrar başarılı yanıt verdiğinde issue'yu otomatik kapatır. Adım `continue-on-error` ile çalışır; yayını asla etkilemez.
+- **Süregelen kesinti uyarısı:** Geçici arızalar (timeout, bağlantı hatası) tek koşuda issue açmaz, ama koşular arası sayılır: `scripts/source_outages.py` sayacı `source_outages.json` dosyasında tutar ve dosya state commit'iyle `main`'e yazılır. Bir koşuda hiç başarısı olmayıp geçici arıza alan kaynağın sayacı 1 artar, başarı sayacı sıfırlar, hiç denenmeyen kaynak değişmez. 6 başarısız koşuda (`OUTAGE_ALERT_RUNS`) `Kaynak erişilemiyor: <kaynak>` issue'su açılır ve kaynak düzelince kapanır. Neden: SMK API'si Aralık 2026 ortasında günlerce erişilemedi ve hiçbir uyarı oluşmadı.
 - **State kalıcı değildir:** Sağlık durumu yalnızca process/koşu içindedir; kaynaklar-arası taşınmaz, yeni `MuseumAPIClient` taze state ile başlar. Koşu sonunda `source_health_summary` satırları loglanır; `client.get_source_health()` programatik anlık görüntü verir.
 
 ---
@@ -211,7 +212,8 @@ Her `main.py` çağrısı state'i diskten taze okuyup atomik yazdığı için du
 ├── config.py                # Konfigürasyon ve sabitler
 ├── run_budget.py            # Bu koşuda kaç yayın yapılacağını hesaplar (cron telafisi)
 ├── scripts/
-│   ├── source_health_alert.py # Kalıcı kaynak arızası → GitHub Issue aç/kapat
+│   ├── source_health_alert.py # Kalıcı arıza / süregelen kesinti → GitHub Issue aç/kapat
+│   ├── source_outages.py      # Koşular arası kesinti sayacı (source_outages.json)
 │   └── live_api_check.py    # Elle çalıştırılan canlı müze API kontrolü
 ├── http_requests.py         # Paylaşılan sınırlı retry ve güvenli HTTP log politikası
 ├── publication_state.py     # Yetkili rezervasyon/yayın transaction journal'ı
