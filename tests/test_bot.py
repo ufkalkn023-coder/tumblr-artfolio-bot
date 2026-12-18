@@ -15,10 +15,12 @@ from tumblr_poster import (
     TumblrPoster,
     artist_internal_tag,
     century_tag,
+    format_attribution,
     generate_public_tags,
     normalize_artist_name,
     normalize_dimensions,
     normalize_medium_display,
+    safe_source_url,
 )
 import config
 from tests._mock_tumblr_credentials import apply_mock_tumblr_credentials
@@ -427,12 +429,61 @@ class TestTumblrBot(unittest.TestCase):
         self.assertIn("Frede Christoffersen", kwargs["caption"])
         self.assertIn("31 cm", kwargs["caption"])
 
+    def test_safe_source_url_accepts_only_absolute_http_links(self):
+        self.assertEqual(safe_source_url(" https://museum.example/a?b=1&c=2 "), "https://museum.example/a?b=1&c=2")
+        self.assertEqual(safe_source_url("http://museum.example/a"), "http://museum.example/a")
+        for bad in ("", None, "javascript:alert(1)", "JavaScript:alert(1)", "data:text/html,x",
+                    "/relative/path", "museum.example/a", "https://", "https://exa mple.com/a",
+                    "https://example.com/a\nb", "ftp://example.com/a"):
+            self.assertEqual(safe_source_url(bad), "", bad)
+
+    def test_post_link_drops_unsafe_source_url(self):
+        poster = TumblrPoster()
+        poster.client.create_photo = Mock(return_value={"id": "post-1"})
+        artwork = Artwork(
+            museum="met", id="5", title="T", artist="A", artist_bio="A", date="1900",
+            image_url="https://example.com/image.jpg", original_source_url="javascript:alert(1)",
+            museum_name="The Met", location_info="", dimensions="", medium_type="Painting",
+            raw_medium="Oil on canvas", score=90, is_public_domain=True,
+        )
+
+        self.assertTrue(poster.post_artwork(artwork).success)
+        kwargs = poster.client.create_photo.call_args.kwargs
+        self.assertNotIn("link", kwargs)
+        self.assertNotIn("javascript:", kwargs["caption"])
+
+    def test_caption_places_attribution_before_artist_navigation(self):
+        poster = TumblrPoster()
+        artwork = Artwork(
+            museum="rijksmuseum", id="6", title="T", artist="Rembrandt", artist_bio="", date="1642",
+            image_url="https://example.com/image.jpg", original_source_url="javascript:alert(1)",
+            museum_name=" Rijksmuseum, Amsterdam ", location_info="", dimensions="",
+            medium_type="Painting", raw_medium="", score=90, license_name=" CC0 1.0 ",
+        )
+        with patch("tumblr_poster.format_attribution", return_value="<p>CREDIT</p>") as fmt:
+            caption = poster.format_caption(artwork)
+
+        fmt.assert_called_once_with("Rijksmuseum, Amsterdam", "", "CC0 1.0")
+        self.assertLess(caption.index("<p>CREDIT</p>"), caption.index("More from this artist"))
+
+    def test_attribution_is_empty_without_museum_or_url(self):
+        self.assertEqual(format_attribution("", "", ""), "")
+        self.assertEqual(format_attribution("", "", "CC0"), "")
+
+    def test_attribution_credits_museum_and_escapes_values(self):
+        """Hedef test: format_attribution yazılınca geçmeli."""
+        html = format_attribution('A & <B> Museum', "https://museum.example/a?b=1&c=2", "CC0")
+
+        self.assertIn("A &amp; &lt;B&gt; Museum", html)
+        self.assertNotIn("<B>", html)
+        self.assertIn('href="https://museum.example/a?b=1&amp;c=2"', html)
+
     def test_caption_omits_empty_display_labels(self):
         poster = TumblrPoster()
         artwork = Artwork(
             museum="met", id="7", title="", artist="", artist_bio=None, date=" ",
             image_url="https://example.com/image.jpg", original_source_url="",
-            museum_name="The Met", location_info="", dimensions=" ", medium_type=None,
+            museum_name="", location_info="", dimensions=" ", medium_type=None,
             raw_medium="", score=90,
         )
 
