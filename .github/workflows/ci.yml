@@ -52,7 +52,7 @@ jobs:
 
       - name: State Dosyası Bütünlüğü (testler üretim state'ini değiştirmemeli)
         run: |
-          if [ -n "$(git status --porcelain -- posted_ids.json publication_state.json)" ]; then
+          if [ -n "$(git status --porcelain -- posted_ids.json publication_state.json source_outages.json)" ]; then
             echo "HATA: test çalışması izlenen state dosyalarını değiştirdi!"
             git status --short
             exit 1
