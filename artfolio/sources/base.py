@@ -22,7 +22,12 @@ from artfolio.scoring.scorer import ArtworkScorer
 # assertLogs tabanlı regresyon testleri bu isme bağlıdır.
 logger = logging.getLogger("artfolio_bot.museum_api")
 
-HTTP_TIMEOUT = 20
+# (connect, read) saniye. Bağlantı kurulamayan bir sunucu (ör. SMK'nın
+# Aralık 2026 kesintisi) eskiden 3 deneme x 20 sn = 60 sn harcıyordu; sağlıklı
+# bir API 5 sn içinde bağlanır. Okuma süresi yavaş aramalar için 20 sn kalır.
+HTTP_CONNECT_TIMEOUT = 5
+HTTP_READ_TIMEOUT = 20
+HTTP_TIMEOUT = (HTTP_CONNECT_TIMEOUT, HTTP_READ_TIMEOUT)
 
 _ERROR_REASON_LIMIT = 120
 _URL_PATTERN = re.compile(r"https?://\S+")
