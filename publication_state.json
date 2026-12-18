@@ -5908,6 +5908,20 @@
       "title": "The Adoration of the Magi",
       "tumblr_post_id": "836054163681116160"
     },
+    "rijksmuseum:200108147": {
+      "artist_key": "balthasar van der ast",
+      "artist_name": "Balthasar van der Ast",
+      "artwork_id": "200108147",
+      "error": "",
+      "medium_type": "Painting",
+      "museum": "rijksmuseum",
+      "published_at": "2026-12-18T16:46:59.065486+00:00",
+      "reserved_at": "2026-12-18T16:46:57.559210+00:00",
+      "score": 85,
+      "status": "published",
+      "title": "Still Life of Fruit and Flowers",
+      "tumblr_post_id": "836357239639048192"
+    },
     "rijksmuseum:200108164": {
       "artist_key": "hendrick avercamp",
       "artist_name": "Hendrick Avercamp",
