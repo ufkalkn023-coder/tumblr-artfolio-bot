@@ -5880,6 +5880,20 @@
       "title": "The Retrieve",
       "tumblr_post_id": "836406357865431040"
     },
+    "nga:2": {
+      "artist_key": "agnolo gaddi",
+      "artist_name": "Agnolo Gaddi",
+      "artwork_id": "2",
+      "error": "",
+      "medium_type": "Painting",
+      "museum": "nga",
+      "published_at": "2026-12-19T07:39:07.013886+00:00",
+      "reserved_at": "2026-12-19T07:39:05.145008+00:00",
+      "score": 81,
+      "status": "published",
+      "title": "Saint Andrew and Saint Benedict with the Archangel Gabriel [left panel]",
+      "tumblr_post_id": "836413367755407360"
+    },
     "nga:206070": {
       "artist_key": "simon vouet",
       "artist_name": "Simon Vouet",
