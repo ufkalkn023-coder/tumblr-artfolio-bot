@@ -5852,6 +5852,20 @@
       "title": "Album leaf",
       "tumblr_post_id": "836374790323519488"
     },
+    "mia:1545": {
+      "artist_key": "johan barthold jongkind",
+      "artist_name": "Johan Barthold Jongkind",
+      "artwork_id": "1545",
+      "error": "",
+      "medium_type": "Painting",
+      "museum": "mia",
+      "published_at": "2026-12-19T12:17:55.895486+00:00",
+      "reserved_at": "2026-12-19T12:17:47.493349+00:00",
+      "score": 80,
+      "status": "published",
+      "title": "View of Lake Léman at Nyon",
+      "tumblr_post_id": "836430909224910848"
+    },
     "mia:21918": {
       "artist_key": "olmec artist",
       "artist_name": "Olmec artist",
