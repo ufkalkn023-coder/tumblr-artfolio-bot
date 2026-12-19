@@ -6916,6 +6916,20 @@
       "title": "Portrait of Ephraim Bueno",
       "tumblr_post_id": "836209648878108672"
     },
+    "rijksmuseum:20026259": {
+      "artist_key": "hendrikus van de sande bakhuyzen",
+      "artist_name": "Hendrikus van de Sande Bakhuyzen",
+      "artwork_id": "20026259",
+      "error": "",
+      "medium_type": "Painting",
+      "museum": "rijksmuseum",
+      "published_at": "2026-12-19T00:13:35.029871+00:00",
+      "reserved_at": "2026-12-19T00:13:33.328499+00:00",
+      "score": 84,
+      "status": "published",
+      "title": "The Artist Painting a Cow in a Meadow",
+      "tumblr_post_id": "836385336973279232"
+    },
     "rijksmuseum:20026622": {
       "artist_key": "attributed to abraham van beijeren",
       "artist_name": "attributed to Abraham van Beijeren",
