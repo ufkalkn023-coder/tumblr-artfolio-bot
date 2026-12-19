@@ -1316,6 +1316,20 @@
       "title": "Adeline Ravoux",
       "tumblr_post_id": "831965009476190208"
     },
+    "cma:135310": {
+      "artist_key": "vincent van gogh",
+      "artist_name": "Vincent van Gogh",
+      "artwork_id": "135310",
+      "error": "",
+      "medium_type": "Painting",
+      "museum": "cma",
+      "published_at": "2026-12-19T10:26:22.257515+00:00",
+      "reserved_at": "2026-12-19T10:26:21.069155+00:00",
+      "score": 100,
+      "status": "published",
+      "title": "Two Poplars in the Alpilles near Saint-Rémy",
+      "tumblr_post_id": "836423890428428288"
+    },
     "cma:135311": {
       "artist_key": "gerard david",
       "artist_name": "Gerard David",
