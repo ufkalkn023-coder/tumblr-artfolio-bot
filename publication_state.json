@@ -6328,6 +6328,20 @@
       "title": "Enjoying the Ice",
       "tumblr_post_id": "836343021454934016"
     },
+    "rijksmuseum:200108165": {
+      "artist_key": "dirck van baburen",
+      "artist_name": "Dirck van Baburen",
+      "artwork_id": "200108165",
+      "error": "",
+      "medium_type": "Painting",
+      "museum": "rijksmuseum",
+      "published_at": "2026-12-20T11:32:17.532347+00:00",
+      "reserved_at": "2026-12-20T11:32:15.237886+00:00",
+      "score": 89,
+      "status": "published",
+      "title": "Prometheus Being Chained by Vulcan",
+      "tumblr_post_id": "836518634729897984"
+    },
     "rijksmuseum:200108197": {
       "artist_key": "andries beeckman",
       "artist_name": "Andries Beeckman",
