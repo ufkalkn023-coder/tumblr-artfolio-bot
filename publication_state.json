@@ -6286,6 +6286,20 @@
       "title": "The Windmill at Wijk bij Duurstede",
       "tumblr_post_id": "836462464535281664"
     },
+    "rijksmuseum:200107966": {
+      "artist_key": "pieter jansz saenredam",
+      "artist_name": "Pieter Jansz Saenredam",
+      "artwork_id": "200107966",
+      "error": "",
+      "medium_type": "Painting",
+      "museum": "rijksmuseum",
+      "published_at": "2026-12-20T20:50:20.579096+00:00",
+      "reserved_at": "2026-12-20T20:50:18.607498+00:00",
+      "score": 84,
+      "status": "published",
+      "title": "The Old Town Hall of Amsterdam",
+      "tumblr_post_id": "836553744299819008"
+    },
     "rijksmuseum:200107983": {
       "artist_key": "jan van scorel",
       "artist_name": "Jan van Scorel",
