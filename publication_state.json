@@ -7895,6 +7895,20 @@
       "status": "published",
       "title": "Portrait of Cornelis Apostool",
       "tumblr_post_id": "835835758079246336"
+    },
+    "smk:KMS6871": {
+      "artist_key": "laurens, henri",
+      "artist_name": "Laurens, Henri",
+      "artwork_id": "KMS6871",
+      "error": "",
+      "medium_type": "Sculpture",
+      "museum": "smk",
+      "published_at": "2026-12-20T15:16:47.338566+00:00",
+      "reserved_at": "2026-12-20T15:16:46.103303+00:00",
+      "score": 80,
+      "status": "published",
+      "title": "Liggende kvinde med vifte",
+      "tumblr_post_id": "836532758965796864"
     }
   },
   "schema_version": 1
