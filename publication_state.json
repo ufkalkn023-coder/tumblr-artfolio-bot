@@ -2142,6 +2142,20 @@
       "title": "Madame Lerolle",
       "tumblr_post_id": "832782920882208768"
     },
+    "cma:144780": {
+      "artist_key": "",
+      "artist_name": "Unknown Artist",
+      "artwork_id": "144780",
+      "error": "",
+      "medium_type": "Sculpture",
+      "museum": "cma",
+      "published_at": "2026-12-20T23:37:29.232610+00:00",
+      "reserved_at": "2026-12-20T23:37:28.391960+00:00",
+      "score": 85,
+      "status": "published",
+      "title": "Bust of Buddha",
+      "tumblr_post_id": "836564260127637504"
+    },
     "cma:144793": {
       "artist_key": "",
       "artist_name": "Unknown Artist",
@@ -6103,6 +6117,20 @@
       "status": "published",
       "title": "The Retrieve",
       "tumblr_post_id": "836406357865431040"
+    },
+    "nga:176613": {
+      "artist_key": "william rush",
+      "artist_name": "William Rush",
+      "artwork_id": "176613",
+      "error": "",
+      "medium_type": "Sculpture",
+      "museum": "nga",
+      "published_at": "2026-12-20T23:37:36.793505+00:00",
+      "reserved_at": "2026-12-20T23:37:34.603648+00:00",
+      "score": 81,
+      "status": "published",
+      "title": "Linnaeus (Carl von Linn)",
+      "tumblr_post_id": "836564268128272384"
     },
     "nga:2": {
       "artist_key": "agnolo gaddi",
