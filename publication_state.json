@@ -6202,6 +6202,20 @@
       "title": "Portrait of Joris van Egmond",
       "tumblr_post_id": "835776045985775616"
     },
+    "rijksmuseum:200107993": {
+      "artist_key": "bartholomeus spranger",
+      "artist_name": "Bartholomeus Spranger",
+      "artwork_id": "200107993",
+      "error": "",
+      "medium_type": "Painting",
+      "museum": "rijksmuseum",
+      "published_at": "2026-12-20T01:17:43.528061+00:00",
+      "reserved_at": "2026-12-20T01:17:41.604626+00:00",
+      "score": 89,
+      "status": "published",
+      "title": "Venus and Adonis",
+      "tumblr_post_id": "836479969674887168"
+    },
     "rijksmuseum:200108016": {
       "artist_key": "johannes torrentius",
       "artist_name": "Johannes Torrentius",
