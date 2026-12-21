@@ -6818,6 +6818,20 @@
       "title": "Portrait of Louis Napoleon, King of Holland",
       "tumblr_post_id": "836501015797940224"
     },
+    "rijksmuseum:200108883": {
+      "artist_key": "claude monet",
+      "artist_name": "Claude Monet",
+      "artwork_id": "200108883",
+      "error": "",
+      "medium_type": "Painting",
+      "museum": "rijksmuseum",
+      "published_at": "2026-12-21T21:01:29.346044+00:00",
+      "reserved_at": "2026-12-21T21:01:27.575982+00:00",
+      "score": 100,
+      "status": "published",
+      "title": "La Corniche near Monaco",
+      "tumblr_post_id": "836645042574835712"
+    },
     "rijksmuseum:200108932": {
       "artist_key": "nicolaas pieneman",
       "artist_name": "Nicolaas Pieneman",
