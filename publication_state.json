@@ -1470,6 +1470,20 @@
       "title": "Portrait of King Charles II of England",
       "tumblr_post_id": "836694187863867392"
     },
+    "cma:136207": {
+      "artist_key": "ambrosius bosschaert",
+      "artist_name": "Ambrosius Bosschaert",
+      "artwork_id": "136207",
+      "error": "",
+      "medium_type": "Painting",
+      "museum": "cma",
+      "published_at": "2026-12-22T20:15:57.783939+00:00",
+      "reserved_at": "2026-12-22T20:15:56.931218+00:00",
+      "score": 90,
+      "status": "published",
+      "title": "Flowers in a Glass",
+      "tumblr_post_id": "836732775285555200"
+    },
     "cma:136509": {
       "artist_key": "abraham van beyeren",
       "artist_name": "Abraham van Beyeren",
@@ -6383,6 +6397,20 @@
       "status": "published",
       "title": "Rearing Stallion",
       "tumblr_post_id": "836574824836022272"
+    },
+    "nga:135": {
+      "artist_key": "andrea del verrocchio",
+      "artist_name": "Andrea del Verrocchio",
+      "artwork_id": "135",
+      "error": "",
+      "medium_type": "Sculpture",
+      "museum": "nga",
+      "published_at": "2026-12-22T20:16:10.844267+00:00",
+      "reserved_at": "2026-12-22T20:16:09.155817+00:00",
+      "score": 81,
+      "status": "published",
+      "title": "Putto Poised on a Globe",
+      "tumblr_post_id": "836732789041790976"
     },
     "nga:166467": {
       "artist_key": "william tylee ranney",
