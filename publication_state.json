@@ -6650,6 +6650,20 @@
       "title": "Still Life with Books",
       "tumblr_post_id": "836465961956737024"
     },
+    "rijksmuseum:200107952": {
+      "artist_key": "rembrandt van rijn",
+      "artist_name": "Rembrandt van Rijn",
+      "artwork_id": "200107952",
+      "error": "",
+      "medium_type": "Painting",
+      "museum": "rijksmuseum",
+      "published_at": "2026-12-22T08:10:27.605231+00:00",
+      "reserved_at": "2026-12-22T08:10:25.481564+00:00",
+      "score": 100,
+      "status": "published",
+      "title": "Self-portrait as the Apostle Paul",
+      "tumblr_post_id": "836687130625523712"
+    },
     "rijksmuseum:200107959": {
       "artist_key": "jacob isaacksz van ruisdael",
       "artist_name": "Jacob Isaacksz van Ruisdael",
