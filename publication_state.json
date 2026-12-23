@@ -6160,6 +6160,20 @@
       "title": "Hevajra and Nairatmaya",
       "tumblr_post_id": "836602935449436160"
     },
+    "mia:142533": {
+      "artist_key": "",
+      "artist_name": "",
+      "artwork_id": "142533",
+      "error": "Bad Request",
+      "medium_type": "",
+      "museum": "mia",
+      "published_at": "",
+      "reserved_at": "2026-12-23T03:42:40.424685+00:00",
+      "score": 80,
+      "status": "failed",
+      "title": "Landscape with Cottage",
+      "tumblr_post_id": ""
+    },
     "mia:1545": {
       "artist_key": "johan barthold jongkind",
       "artist_name": "Johan Barthold Jongkind",
