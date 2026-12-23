@@ -6916,6 +6916,20 @@
       "title": "A Hanging Bouquet of Flowers",
       "tumblr_post_id": "836753854330732544"
     },
+    "rijksmuseum:200106038": {
+      "artist_key": "rembrandt van rijn",
+      "artist_name": "Rembrandt van Rijn",
+      "artwork_id": "200106038",
+      "error": "",
+      "medium_type": "Painting",
+      "museum": "rijksmuseum",
+      "published_at": "2026-12-23T20:28:33.956853+00:00",
+      "reserved_at": "2026-12-23T20:28:32.398530+00:00",
+      "score": 100,
+      "status": "published",
+      "title": "Landscape with a Stone Bridge",
+      "tumblr_post_id": "836824165114920960"
+    },
     "rijksmuseum:200106078": {
       "artist_key": "wouter johannes van troostwijk",
       "artist_name": "Wouter Johannes van Troostwijk",
