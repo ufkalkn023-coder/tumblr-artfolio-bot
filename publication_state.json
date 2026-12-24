@@ -6244,6 +6244,20 @@
       "title": "Pope Liberius Baptizing the Neophytes",
       "tumblr_post_id": "836796042276143104"
     },
+    "mia:1399": {
+      "artist_key": "jean-baptiste deshays",
+      "artist_name": "Jean-Baptiste Deshays",
+      "artwork_id": "1399",
+      "error": "",
+      "medium_type": "Painting",
+      "museum": "mia",
+      "published_at": "2026-12-24T03:55:48.104565+00:00",
+      "reserved_at": "2026-12-24T03:55:42.676553+00:00",
+      "score": 87,
+      "status": "published",
+      "title": "Study for the Assumption of the Virgin",
+      "tumblr_post_id": "836852302803533824"
+    },
     "mia:142533": {
       "artist_key": "",
       "artist_name": "",
@@ -6985,6 +6999,20 @@
       "status": "published",
       "title": "A Hanging Bouquet of Flowers",
       "tumblr_post_id": "836753854330732544"
+    },
+    "nga:79531": {
+      "artist_key": "william michael harnett",
+      "artist_name": "William Michael Harnett",
+      "artwork_id": "79531",
+      "error": "",
+      "medium_type": "Painting",
+      "museum": "nga",
+      "published_at": "2026-12-24T03:55:51.158086+00:00",
+      "reserved_at": "2026-12-24T03:55:48.628597+00:00",
+      "score": 81,
+      "status": "published",
+      "title": "The Old Violin",
+      "tumblr_post_id": "836852305956651008"
     },
     "rijksmuseum:200106038": {
       "artist_key": "rembrandt van rijn",
