@@ -7252,6 +7252,20 @@
       "title": "The Cornell Farm",
       "tumblr_post_id": "836947158586540032"
     },
+    "nga:50727": {
+      "artist_key": "thomas cole",
+      "artist_name": "Thomas Cole",
+      "artwork_id": "50727",
+      "error": "",
+      "medium_type": "Painting",
+      "museum": "nga",
+      "published_at": "2026-12-25T20:50:50.805246+00:00",
+      "reserved_at": "2026-12-25T20:50:48.071422+00:00",
+      "score": 81,
+      "status": "published",
+      "title": "A View of the Mountain Pass Called the Notch of the White Mountains (Crawford Notch)",
+      "tumblr_post_id": "837006760889991168"
+    },
     "nga:50884": {
       "artist_key": "giovanni paolo pannini",
       "artist_name": "Giovanni Paolo Pannini",
