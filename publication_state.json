@@ -9827,6 +9827,20 @@
       "status": "published",
       "title": "Liggende kvinde med vifte",
       "tumblr_post_id": "836532758965796864"
+    },
+    "smk:KMS7585": {
+      "artist_key": "kongsbøll, kristian",
+      "artist_name": "Kongsbøll, Kristian",
+      "artwork_id": "KMS7585",
+      "error": "",
+      "medium_type": "Painting",
+      "museum": "smk",
+      "published_at": "2026-12-25T21:46:28.498674+00:00",
+      "reserved_at": "2026-12-25T21:46:27.272826+00:00",
+      "score": 80,
+      "status": "published",
+      "title": "Rhododendron",
+      "tumblr_post_id": "837010260758872064"
     }
   },
   "schema_version": 1
