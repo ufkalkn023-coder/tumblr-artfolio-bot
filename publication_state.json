@@ -9338,6 +9338,20 @@
       "title": "The Artist Painting a Cow in a Meadow",
       "tumblr_post_id": "836385336973279232"
     },
+    "rijksmuseum:20026546": {
+      "artist_key": "ludolf bakhuysen",
+      "artist_name": "Ludolf Bakhuysen",
+      "artwork_id": "20026546",
+      "error": "",
+      "medium_type": "Painting",
+      "museum": "rijksmuseum",
+      "published_at": "2026-12-26T10:47:28.506485+00:00",
+      "reserved_at": "2026-12-26T10:47:27.098475+00:00",
+      "score": 84,
+      "status": "published",
+      "title": "Warships in a Heavy Storm",
+      "tumblr_post_id": "837059397049090048"
+    },
     "rijksmuseum:20026622": {
       "artist_key": "attributed to abraham van beijeren",
       "artist_name": "attributed to Abraham van Beijeren",
