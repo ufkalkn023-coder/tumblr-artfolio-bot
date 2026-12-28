@@ -1,11 +1,4 @@
 {
   "schema_version": 1,
-  "sources": {
-    "smk": {
-      "failed_runs": 1,
-      "last_failure_at": "2026-12-28T11:07:32.689447+00:00",
-      "last_reason": "timeout",
-      "since": "2026-12-28T11:07:32.689447+00:00"
-    }
-  }
+  "sources": {}
 }
