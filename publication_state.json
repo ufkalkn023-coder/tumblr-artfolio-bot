@@ -8372,6 +8372,20 @@
       "title": "The Old Violin",
       "tumblr_post_id": "836852305956651008"
     },
+    "nga:996": {
+      "artist_key": "auguste rodin",
+      "artist_name": "Auguste Rodin",
+      "artwork_id": "996",
+      "error": "",
+      "medium_type": "Sculpture",
+      "museum": "nga",
+      "published_at": "2026-12-29T13:53:20.304352+00:00",
+      "reserved_at": "2026-12-29T13:53:18.307718+00:00",
+      "score": 100,
+      "status": "published",
+      "title": "Bust of a Woman",
+      "tumblr_post_id": "837342881432879104"
+    },
     "rijksmuseum:200106038": {
       "artist_key": "rembrandt van rijn",
       "artist_name": "Rembrandt van Rijn",
