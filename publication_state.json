@@ -6832,6 +6832,20 @@
       "title": "Courtier Enjoying Plum Blossoms",
       "tumblr_post_id": "837325281906786304"
     },
+    "mia:118441": {
+      "artist_key": "urakami shunkin",
+      "artist_name": "Urakami Shunkin",
+      "artwork_id": "118441",
+      "error": "",
+      "medium_type": "Painting",
+      "museum": "mia",
+      "published_at": "2026-12-30T15:54:12.353842+00:00",
+      "reserved_at": "2026-12-30T15:54:08.265946+00:00",
+      "score": 80,
+      "status": "published",
+      "title": "Studies from Nature: Plants, Fish, and Birds (Chinese Orchids)",
+      "tumblr_post_id": "837441082734362624"
+    },
     "mia:118460": {
       "artist_key": "tatebe sōchō",
       "artist_name": "Tatebe Sōchō",
@@ -7699,6 +7713,20 @@
       "status": "published",
       "title": "Bust of a Man",
       "tumblr_post_id": "836525736895643648"
+    },
+    "nga:1287": {
+      "artist_key": "adriaen de vries",
+      "artist_name": "Adriaen de Vries",
+      "artwork_id": "1287",
+      "error": "",
+      "medium_type": "Sculpture",
+      "museum": "nga",
+      "published_at": "2026-12-30T15:54:14.984827+00:00",
+      "reserved_at": "2026-12-30T15:54:12.757554+00:00",
+      "score": 88,
+      "status": "published",
+      "title": "Empire Triumphant over Avarice",
+      "tumblr_post_id": "837441085455384576"
     },
     "nga:133871": {
       "artist_key": "severo da ravenna",
