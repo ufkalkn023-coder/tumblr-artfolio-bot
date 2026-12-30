@@ -5950,6 +5950,20 @@
       "title": "Relief with enthroned ruler",
       "tumblr_post_id": "837020792229380096"
     },
+    "met:318764": {
+      "artist_key": "sakalava artist",
+      "artist_name": "Sakalava artist",
+      "artwork_id": "318764",
+      "error": "",
+      "medium_type": "Sculpture",
+      "museum": "met",
+      "published_at": "2026-12-30T13:06:26.477514+00:00",
+      "reserved_at": "2026-12-30T13:06:24.270039+00:00",
+      "score": 84,
+      "status": "published",
+      "title": "Hazomanga finial",
+      "tumblr_post_id": "837430527865782272"
+    },
     "met:322609": {
       "artist_key": "",
       "artist_name": "Unknown Artist",
@@ -7083,6 +7097,20 @@
       "status": "published",
       "title": "Women at the Spring",
       "tumblr_post_id": "837374458143621120"
+    },
+    "mia:1955": {
+      "artist_key": "attributed to carlo maratti",
+      "artist_name": "Attributed to Carlo Maratti",
+      "artwork_id": "1955",
+      "error": "",
+      "medium_type": "Painting",
+      "museum": "mia",
+      "published_at": "2026-12-30T13:06:31.080962+00:00",
+      "reserved_at": "2026-12-30T13:06:27.418897+00:00",
+      "score": 87,
+      "status": "published",
+      "title": "Madonna and Child",
+      "tumblr_post_id": "837430532719656960"
     },
     "mia:19832": {
       "artist_key": "jean-francois theodore gechter (1796-1844)",
