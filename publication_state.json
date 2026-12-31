@@ -10878,6 +10878,20 @@
       "title": "Still Life",
       "tumblr_post_id": "835867413934374912"
     },
+    "rijksmuseum:20026628": {
+      "artist_key": "gerard bilders",
+      "artist_name": "Gerard Bilders",
+      "artwork_id": "20026628",
+      "error": "",
+      "medium_type": "Painting",
+      "museum": "rijksmuseum",
+      "published_at": "2026-12-31T03:58:53.169535+00:00",
+      "reserved_at": "2026-12-31T03:58:51.433634+00:00",
+      "score": 84,
+      "status": "published",
+      "title": "Cows in the Meadow",
+      "tumblr_post_id": "837486675575832576"
+    },
     "rijksmuseum:20026670": {
       "artist_key": "ferdinand bol",
       "artist_name": "Ferdinand Bol",
