@@ -11522,6 +11522,20 @@
       "title": "Portrait of Cornelis Apostool",
       "tumblr_post_id": "835835758079246336"
     },
+    "rijksmuseum:2009364": {
+      "artist_key": "gerard ter borch (ii), gesina ter borch",
+      "artist_name": "Gerard ter Borch (II), Gesina ter Borch",
+      "artwork_id": "2009364",
+      "error": "",
+      "medium_type": "Painting",
+      "museum": "rijksmuseum",
+      "published_at": "2026-12-31T07:41:31.071014+00:00",
+      "reserved_at": "2026-12-31T07:41:29.251493+00:00",
+      "score": 89,
+      "status": "published",
+      "title": "Memorial Portrait of Moses ter Borch",
+      "tumblr_post_id": "837500682418454528"
+    },
     "smk:DEP47": {
       "artist_key": "bernini, giovanni lorenzo",
       "artist_name": "Bernini, Giovanni Lorenzo",
