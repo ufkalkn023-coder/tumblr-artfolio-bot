@@ -12249,6 +12249,20 @@
       "status": "published",
       "title": "Rhododendron",
       "tumblr_post_id": "837010260758872064"
+    },
+    "smk:KMS8311": {
+      "artist_key": "find, ludvig",
+      "artist_name": "Find, Ludvig",
+      "artwork_id": "KMS8311",
+      "error": "",
+      "medium_type": "Painting",
+      "museum": "smk",
+      "published_at": "2027-01-01T12:28:23.323625+00:00",
+      "reserved_at": "2027-01-01T12:28:20.558137+00:00",
+      "score": 80,
+      "status": "published",
+      "title": "De døvstummes have. Paris",
+      "tumblr_post_id": "837609327642787840"
     }
   },
   "schema_version": 1
