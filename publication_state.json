@@ -4130,6 +4130,20 @@
       "title": "Urn Figure",
       "tumblr_post_id": "831455371298209792"
     },
+    "cma:155589": {
+      "artist_key": "",
+      "artist_name": "Unknown Artist",
+      "artwork_id": "155589",
+      "error": "",
+      "medium_type": "Sculpture",
+      "museum": "cma",
+      "published_at": "2027-01-02T06:05:41.433715+00:00",
+      "reserved_at": "2027-01-02T06:05:40.536858+00:00",
+      "score": 80,
+      "status": "published",
+      "title": "Goddess",
+      "tumblr_post_id": "837675847425130496"
+    },
     "cma:155591": {
       "artist_key": "",
       "artist_name": "Unknown Artist",
@@ -7937,6 +7951,20 @@
       "status": "published",
       "title": "Grande Arabesque, Third Time (First Arabesque Penchée)",
       "tumblr_post_id": "836978684603826176"
+    },
+    "nga:1120": {
+      "artist_key": "gilbert stuart",
+      "artist_name": "Gilbert Stuart",
+      "artwork_id": "1120",
+      "error": "",
+      "medium_type": "Painting",
+      "museum": "nga",
+      "published_at": "2027-01-02T06:05:23.104390+00:00",
+      "reserved_at": "2027-01-02T06:05:20.562426+00:00",
+      "score": 81,
+      "status": "published",
+      "title": "Anna Maria Brodeau Thornton (Mrs. William Thornton)",
+      "tumblr_post_id": "837675828124024832"
     },
     "nga:1142": {
       "artist_key": "paris bordone",
