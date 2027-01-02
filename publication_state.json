@@ -9492,6 +9492,20 @@
       "title": "The Sampling Officials of the Amsterdam Drapers’ Guild, Known as ‘The Syndics’",
       "tumblr_post_id": "835754927325364224"
     },
+    "rijksmuseum:200107931": {
+      "artist_key": "rembrandt van rijn",
+      "artist_name": "Rembrandt van Rijn",
+      "artwork_id": "200107931",
+      "error": "",
+      "medium_type": "Painting",
+      "museum": "rijksmuseum",
+      "published_at": "2027-01-02T10:43:52.929576+00:00",
+      "reserved_at": "2027-01-02T10:43:51.634329+00:00",
+      "score": 100,
+      "status": "published",
+      "title": "Still Life with Peacocks",
+      "tumblr_post_id": "837693349689442304"
+    },
     "rijksmuseum:200107940": {
       "artist_key": "jan lievens",
       "artist_name": "Jan Lievens",
